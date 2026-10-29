@@ -230,7 +230,7 @@ Windows 默认游戏资源目录为启动器 EXE 同级的 `data/`，其中包�
 - 经用户确认样本保存、共享与分析条款，已将原始 1.0.2 主程序和安装包提交至 Kaspersky OpenTIP，提交前再次核对了上述 SHA-256。[主程序报告](https://opentip.kaspersky.com/EADCB21992AA06374E86300BD0F3CBDD5F4C5C62C504F1DC55B69C1D1FFB9560/results)为 Clean，动态检测 0 项、可疑行为 0 项；[安装包报告](https://opentip.kaspersky.com/97B7DB798582173B07C485F89A1735BD2C37D57F3B5E1178AEF22E5EA6CCB4C4/results)也为 Clean，动态检测 0 项、低风险可疑行为 1 项、中高风险均 0 项。公开系统行为详情注明为示例而非真实数据，不能据此推断该低风险行为或原 PDM 告警的根因。两份报告截图保存在 `../releases/YSUMC-Launcher-1.0.2/Kaspersky-main-exe.png` 与 `Kaspersky-installer.png`。本次结果仅对应已提交的 1.0.2 文件，不是 1.0.3 的检测结果，也不等于完成实机复现或厂商人工撤销误报。
 
 
-## MUTMCL 品牌变体（界面预览阶段）
+## MUTMCL 品牌变体与原生平台接入
 
 两种启动器保留同一份安装、下载、实例、皮肤、云地图及更新实现。`brands/catalog.json` 是品牌入口；前端用 `VITE_LAUNCHER_BRAND` 选择，原生壳根据 Tauri identifier 初始化 `branding::BrandPolicy`。不要用 Cargo feature 或在 app-lib 中读取品牌构建环境变量，避免每次切换品牌重编核心库。Turbo 的前端缓存键包含品牌和配置文件。
 
@@ -239,20 +239,22 @@ Windows 默认游戏资源目录为启动器 EXE 同级的 `data/`，其中包�
 | identifier | net.ysumc.launcher | live.mutmc.launcher |
 | 深链 | ysumc | mutmcl |
 | 登录 | YSUMC Yggdrasil | 拥有 Java 版的 Microsoft 账号 |
-| 目录 | 本站 mc-interop、独立 friends 及原 manifest 补充配置 | `/api/launcher/mutmc/manifest` |
+| 目录 | 本站 mc-interop、独立 friends 及原 manifest 补充配置 | `https://op.mutmc.live/api/modpack/launcher/manifest` |
 | 友社页 | 显示 | 不注册路由、不显示导航 |
-| 更新、公告 | `/api/launcher/...` | `/api/launcher/mutmc/...` |
+| 更新、公告 | `/api/launcher/...` | `https://op.mutmc.live/api/modpack/launcher/...` |
 
-两种 identifier 分开账号、实例数据库和缓存。现有 `validate_ysumc_session` IPC 为兼容旧调用保留名称，其校验策略及官方整合包启动校验均由活动品牌决定；Microsoft 登录继续使用既有设备授权命令，不新增登录 IPC。MUTMCL 不接受离线或 Yggdrasil 账号通过登录门禁。更新下载地址与版本列表在原生层同样按品牌选取；更新公告缓存按品牌区分。
+两种 identifier 分开账号、实例数据库和缓存。现有 `validate_ysumc_session` IPC 为兼容旧调用保留名称，其校验策略及官方整合包启动校验均由活动品牌决定；Microsoft 登录继续使用既有设备授权命令，不新增登录 IPC。MUTMCL 不接受离线或 Yggdrasil 账号通过登录门禁。原生层通过官方 Minecraft 权益与档案接口核验 Java 正版授权，档案 UUID 必须匹配当前账号。服务端独立验证令牌并查询新平台玩家库绑定，不能仅凭客户端提交的 UUID 放行。更新下载地址与版本列表在原生层同样按品牌选取；公告、版本正文不保存在磁盘缓存，切换账号会清空并重新获取。
 
-### 皮肤站管理
+### MUTManagement 管理
 
-- 管理入口：`/admin/launcher/mutmc`，沿用 `web + authorize + role:admin`、CSRF 和既有上传/激活流程。新建实例通过该入口自动归属 MUTMCL，归属创建后不可修改。
-- 分发：`GET /api/launcher/mutmc/manifest`；下载：`GET /api/launcher/mutmc/packs/{id}/{revision}`。只发布 MUTMC 的已启用、当前版本、SHA-1 完整的 mrpack，其他品牌、停用记录、未激活历史版本不可通过该下载路由取回。
-- `distribution_brand` 向前新增到实例、公告和版本表，默认 ysumc，原有记录不迁移到 MUTMC。设置使用 `mutmc.` 前缀；MUTMC 不参与 YSUMC 的 mc-interop 聚合。
-- 既有公告和版本管理表单新增所属启动器选择。MUTMC 的 announcements、update/latest、update/releases、update/versions 和动态更新路由独立筛选；没有记录时公告/版本历史为空、更新返回 204。
+- 管理入口：新平台 `/modpack/launcher`，使用平台会话及 `modpack:publish` 权限。实例、公告、版本的接收范围是玩家库中的 canonical player ID；未绑定 UUID 的账号不能访问客户端内容。
+- 分发：`GET /api/modpack/launcher/manifest`；下载：`GET/HEAD /api/modpack/launcher/packs/{id}/{revision}`。客户端原生层只向品牌固定的 HTTPS API 发送 Minecraft 游戏访问令牌；仅当前启用、授权的包可下载，CDN 重定向不携带该令牌。
+- 懒人包构建页可选择目标实例，构建成功后发布；分发页也可导入或选择已有 mrpack。平台保存不可变包副本与持久发布回执，恢复旧包生成新修订。原 PHP 数据与管理权限不自动导入。
+- announcements、update/latest、update/releases、update/versions 和动态更新路由按正版玩家筛选；没有适用记录时公告/版本历史为空、更新返回 204。正式/测试更新通过 `X-MUTMC-Channel` 选择，下载前重新核对权限，继续验证既有更新签名。安装包直链不接收 Minecraft 令牌。
 - 云地图地址、服务器地址、游戏版本、加载器和开服日期沿用现有字段。在线人数仍由原生 Minecraft ping 查询，不在后台填写虚拟人数。
-- CurseForge 镜像/官方切换继续共用。MUTMC 官方备用请求走 `/api/launcher/mutmc/curseforge/{path}`，不向皮肤站发送 Microsoft token。该公共只读目录代理限定 Minecraft、路径/方法/参数/体积，30 次/分钟、缓存及上游超时；YSUMC 原有认证入口不变，API Key 只留在服务端。
+- CurseForge 镜像/官方切换继续共用。MUTMC 官方备用请求走 `/api/modpack/launcher/curseforge/{path}`。该公共只读目录代理限定路径/方法/参数/体积、30 次/分钟、并发及上游超时；API Key 通过后端 `MUTMCL_CURSEFORGE_API_KEY` 配置，玩家令牌不发送给 CurseForge。YSUMC 原有认证入口不变。
+
+`op.mutmc.live` 已与线上 `PUBLIC_ORIGIN` 核对。上述是源码接入；平台部署及新客户端安装包交付仍需分别执行。完整管理、API 和备份约定位于 MUTManagement 的 `docs/mutmcl-distribution.md`。
 
 ### 预览与构建
 

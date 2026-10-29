@@ -2009,7 +2009,7 @@ struct MinecraftEntitlement {
     name: String,
 }
 
-#[tracing::instrument]
+#[tracing::instrument(skip(token))]
 async fn minecraft_entitlements(
     token: &str,
 ) -> Result<MinecraftEntitlements, MinecraftAuthenticationError> {

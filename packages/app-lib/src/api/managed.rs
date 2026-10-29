@@ -10,7 +10,6 @@
 
 use crate::State;
 use crate::state::InstanceInstallStage;
-use crate::util::fetch::INSECURE_REQWEST_CLIENT;
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
@@ -269,7 +268,10 @@ pub async fn sync_manifest(
         Ok((body, parsed)) => (body, parsed, Utc::now().timestamp(), false),
         Err(error) => {
             // An offline snapshot may belong to another account or revoked group.
-            if crate::branding::active().id == "ysumc" {
+            if matches!(
+                crate::branding::active().id.as_str(),
+                "ysumc" | "mutmc"
+            ) {
                 return Err(error);
             }
             let cached: Option<(String, i64)> = sqlx::query_as(
@@ -570,6 +572,16 @@ pub(crate) async fn verify_installed_mods(
             })?
     };
     validate_managed_spec(&spec)?;
+    if crate::branding::active().id == "mutmc" {
+        let current = fetch_manifest(crate::branding::manifest_url()).await?;
+        if !current.instances.iter().any(|entry| entry.id == spec.id) {
+            return Err(crate::ErrorKind::InputError(
+                "当前正版玩家无权启动此官方整合包，请刷新目录或联系管理员。"
+                    .into(),
+            )
+            .into());
+        }
+    }
     if spec.pack.kind != "server" {
         crate::api::managed_mods::verify_and_repair(instance_id, &spec).await?;
     }
@@ -861,25 +873,7 @@ async fn fetch_manifest_body(manifest_url: &str) -> crate::Result<String> {
 
 async fn fetch_legacy_body() -> crate::Result<String> {
     let manifest_url = crate::branding::manifest_url();
-    if crate::branding::active().id == "ysumc" {
-        return crate::api::launcher_site::fetch_text(manifest_url).await;
-    }
-    let response = INSECURE_REQWEST_CLIENT
-        .get(manifest_url)
-        .timeout(std::time::Duration::from_secs(20))
-        .header(reqwest::header::ACCEPT, "application/json")
-        .send()
-        .await?;
-    let status = response.status();
-    if !status.is_success() {
-        return Err(crate::ErrorKind::HttpError {
-            status: status.as_u16(),
-            method: "GET".to_string(),
-            url: manifest_url.to_string(),
-        }
-        .as_error());
-    }
-    Ok(response.text().await?)
+    crate::api::launcher_site::fetch_text(manifest_url).await
 }
 
 fn validate_manifest_endpoint(manifest_url: &str) -> crate::Result<()> {

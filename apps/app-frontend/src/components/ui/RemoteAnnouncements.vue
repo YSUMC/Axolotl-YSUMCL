@@ -9,11 +9,10 @@ import {
 } from '@modrinth/ui'
 import { renderString } from '@modrinth/utils'
 import { getVersion } from '@tauri-apps/api/app'
-import { fetch as tauriFetch } from '@tauri-apps/plugin-http'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 
-import { isMutmc, launcherBrand, launcherServices } from '@/branding'
+import { launcherBrand, launcherServices } from '@/branding'
 import { launcherSiteDocument } from '@/helpers/launcher-site'
 import {
     announcementKey,
@@ -232,18 +231,10 @@ function sync(next: RemoteAnnouncement[], fresh: boolean) {
     }
 }
 function loadCache() {
-    if (!isMutmc || cacheLoaded || !cacheKey) return
+    if (cacheLoaded || !cacheKey) return
     cacheLoaded = true
     try {
-        const cached = JSON.parse(localStorage.getItem(cacheKey) ?? 'null')
-        if (
-            cached &&
-            typeof cached.savedAt === 'number' &&
-            Date.now() - cached.savedAt < 86400000
-        ) {
-            const parsed = parseAnnouncements(cached.items)
-            if (parsed) sync(parsed, false)
-        }
+        localStorage.removeItem(cacheKey)
     } catch {
         // Ignore malformed or expired cache payloads
     }
@@ -270,20 +261,11 @@ async function refresh() {
         }
         if (disposed || abort.signal.aborted) return
         loadCache()
-        let result: unknown
-        if (isMutmc) {
-            const response = await tauriFetch(endpoint.href, { signal: abort.signal })
-            if (!response.ok) throw new Error(`Announcements request failed: ${response.status}`)
-            const text = await response.text()
-            if (text.length > 4500000) throw new Error('Announcements response is too large')
-            result = JSON.parse(text)
-        } else {
-            result = await launcherSiteDocument(
-                'announcements',
-                endpoint.searchParams.get('version') ?? undefined,
-                endpoint.searchParams.get('channel') ?? undefined,
-            )
-        }
+        const result = await launcherSiteDocument(
+            'announcements',
+            endpoint.searchParams.get('version') ?? undefined,
+            endpoint.searchParams.get('channel') ?? undefined,
+        )
         if (generation !== audienceGeneration) return
         const entries = Array.isArray(result)
             ? result
@@ -294,18 +276,9 @@ async function refresh() {
         if (!parsed) throw new Error('Invalid announcements response')
         if (disposed) return
         sync(parsed, true)
-        try {
-            if (isMutmc)
-                localStorage.setItem(
-                    cacheKey,
-                    JSON.stringify({ savedAt: Date.now(), items: parsed }),
-                )
-        } catch {
-            // Ignore cache write failures
-        }
     } catch (error) {
         if (!disposed && generation === audienceGeneration) {
-            if (!isMutmc) sync([], false)
+            sync([], false)
             failed.value = true
             console.warn('Failed to refresh launcher announcements', error)
         }
@@ -390,7 +363,7 @@ watch([() => props.ready, hasModal], () => {
 watch(
     () => ysumcAccount.value?.account_id,
     () => {
-        if (isMutmc || props.previewOnly) return
+        if (props.previewOnly) return
         audienceGeneration++
         controller?.abort()
         inFlight = false
