@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 
 const tag = process.argv[2]
@@ -29,4 +30,7 @@ for (const cargoPath of ['apps/app/Cargo.toml', 'packages/app-lib/Cargo.toml']) 
 	fs.writeFileSync(cargoPath, updated)
 }
 
-console.log(`Configured Axolotl Launcher ${version}`)
+// Tagged builds pass --locked. Refresh the workspace members after changing
+// their versions while retaining the locked versions of external dependencies.
+execFileSync('cargo', ['update', '--workspace'], { stdio: 'inherit' })
+console.log(`Configured YSUMC Launcher ${version}`)
