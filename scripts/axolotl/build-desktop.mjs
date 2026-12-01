@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util'
 
 import {
     app,
+    mainBinaryName,
     output,
     requireFile,
     requireProfile,
@@ -39,7 +40,7 @@ if (values['installer-only']) {
     const targetDirectory = path.join(root, 'target', ...(target ? [target] : []), profile)
     const binary = path.join(
         targetDirectory,
-        `YSUMC Launcher${process.platform === 'win32' ? '.exe' : ''}`,
+        `${mainBinaryName()}${process.platform === 'win32' ? '.exe' : ''}`,
     )
     const args = ['tauri', 'build', '--ci', '--no-bundle', '--config', 'tauri-release.conf.json']
     if (target) args.push('--target', target)

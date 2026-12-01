@@ -13,6 +13,9 @@ inputs:
   package-only:
     description: Skip native dependency cache restore when only bundling binaries
     default: 'false'
+  prepare-resources:
+    description: Build the shared resources locally when running outside a release
+    default: 'false'
 runs:
   using: composite
   steps:
@@ -80,9 +83,14 @@ runs:
     - shell: bash
       run: pnpm install --frozen-lockfile
     - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      if: inputs.prepare-resources != 'true'
       with:
         name: desktop-resources
         path: target/build-resources
+    - name: Prepare build resources
+      if: inputs.prepare-resources == 'true'
+      shell: bash
+      run: node scripts/axolotl/prepare-build-resources.mjs
     - name: Use verified shared resources
       shell: bash
       run: |

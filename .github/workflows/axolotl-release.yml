@@ -1,4 +1,4 @@
-name: Axolotl release
+name: YSUMC Launcher release
 
 on:
   push:
@@ -68,7 +68,7 @@ jobs:
           release_args=(
             --draft
             --notes-file "$release_notes"
-            --title "Axolotl Launcher ${GITHUB_REF_NAME}"
+            --title "YSUMC Launcher ${GITHUB_REF_NAME}"
           )
           if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
             release_args+=(--prerelease)
@@ -89,23 +89,10 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  build:
-    name: Build (${{ matrix.name }})
+  windows-build:
+    name: Build Windows x64
     needs: preflight
-    strategy:
-      fail-fast: true
-      matrix:
-        include:
-          - name: Linux x64
-            runner: ubuntu-24.04
-            platform: linux
-          - name: Linux arm64
-            runner: ubuntu-24.04-arm
-            platform: linux
-          - name: Windows x64
-            runner: windows-2025
-            platform: windows
-    runs-on: ${{ matrix.runner }}
+    runs-on: windows-2025
     env:
       SQLX_OFFLINE: true
       CARGO_PROFILE_RELEASE_LTO: 'true'
@@ -116,21 +103,6 @@ jobs:
       - uses: ./.github/actions/setup-desktop-build
         with:
           profile: release
-      - name: Reserve Linux ARM64 swap for full LTO
-        if: matrix.runner == 'ubuntu-24.04-arm'
-        shell: bash
-        run: |
-          available=$(df --output=avail -B1 "$RUNNER_TEMP" | awk 'NR == 2 { print $1 }')
-          required=$((14 * 1024 * 1024 * 1024))
-          if [ "$available" -lt "$required" ]; then
-            echo 'Insufficient disk space for ARM64 release swap' >&2
-            exit 1
-          fi
-          swap_file="$RUNNER_TEMP/axolotl-release.swap"
-          sudo fallocate -l 12G "$swap_file"
-          sudo chmod 600 "$swap_file"
-          sudo mkswap "$swap_file"
-          sudo swapon "$swap_file"
       - name: Set release version
         run: node scripts/axolotl/set-version.mjs "${{ github.ref_name }}"
       - name: Compile application once with full LTO
@@ -138,104 +110,30 @@ jobs:
           CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
         run: node scripts/axolotl/build-desktop.mjs --profile release
       - name: Compile Windows installer UI
-        if: runner.os == 'Windows'
         run: node scripts/axolotl/build-desktop.mjs --profile release --installer-only
       - name: Package release assets
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        shell: bash
-        run: |
-          if [ "$RUNNER_OS" = Windows ]; then
-            node scripts/axolotl/package-windows.mjs --profile release --output target/release-assets/upload
-          else
-            pnpm --filter @modrinth/app tauri bundle --ci --config tauri-release.conf.json --config tauri-updater.conf.json
-            node scripts/axolotl/stage-release-assets.mjs --input target/release/bundle --output target/release-assets/upload --platform linux
-          fi
+        run: node scripts/axolotl/package-windows.mjs --profile release --output target/release-assets/upload
       - name: Upload release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: node scripts/axolotl/upload-release-assets.mjs "$GITHUB_REF_NAME" target/release-assets/upload
 
-  macos-build:
-    name: Compile macOS (${{ matrix.target }})
+  unix-packages:
     needs: preflight
-    strategy:
-      fail-fast: true
-      matrix:
-        include:
-          - runner: macos-15
-            target: aarch64-apple-darwin
-          - runner: macos-15-intel
-            target: x86_64-apple-darwin
-    runs-on: ${{ matrix.runner }}
-    env:
-      SQLX_OFFLINE: true
-      CARGO_PROFILE_RELEASE_LTO: 'true'
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          submodules: recursive
-      - uses: ./.github/actions/setup-desktop-build
-        with:
-          profile: release
-          target: ${{ matrix.target }}
-      - run: node scripts/axolotl/set-version.mjs "${{ github.ref_name }}"
-      - name: Compile native macOS binary with full LTO
-        env:
-          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
-        run: node scripts/axolotl/build-desktop.mjs --profile release --target "${{ matrix.target }}"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: macos-${{ matrix.target }}
-          overwrite: true
-          path: |
-            target/${{ matrix.target }}/release/Axolotl Launcher
-            target/${{ matrix.target }}/release/axolotl-build.json
-          retention-days: 7
-          if-no-files-found: error
-
-  macos-universal:
-    name: Package macOS universal
-    needs: [preflight, macos-build]
-    runs-on: macos-15
-    env:
-      SQLX_OFFLINE: true
-      CARGO_PROFILE_RELEASE_LTO: 'true'
-      TAURI_BUNDLER_DMG_IGNORE_CI: 'true'
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          submodules: recursive
-      - uses: ./.github/actions/setup-desktop-build
-        with:
-          profile: release
-          package-only: 'true'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: macos-aarch64-apple-darwin
-          path: target/macos-input/aarch64-apple-darwin
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: macos-x86_64-apple-darwin
-          path: target/macos-input/x86_64-apple-darwin
-      - run: node scripts/axolotl/set-version.mjs "${{ github.ref_name }}"
-      - name: Merge architectures and package signed updater
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: |
-          node scripts/axolotl/package-macos-universal.mjs
-          node scripts/axolotl/stage-release-assets.mjs --input target/universal-apple-darwin/release/bundle --output target/release-assets/upload --platform macos
-      - name: Upload macOS release assets
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/axolotl/upload-release-assets.mjs "$GITHUB_REF_NAME" target/release-assets/upload
+    uses: ./.github/workflows/ysumc-native-packages.yml
+    with:
+      release-tag: ${{ github.ref_name }}
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
 
   verify-and-publish:
     name: Verify and publish
-    needs: [build, macos-universal]
+    needs: [windows-build, unix-packages]
     runs-on: ubuntu-24.04
     steps:
       - name: Check out source
@@ -243,6 +141,16 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.sha }}
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: ysumcl-*-packages
+          path: target/native-packages
+          merge-multiple: true
+      - name: Upload checked macOS and Linux releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/axolotl/upload-release-assets.mjs "$GITHUB_REF_NAME" target/native-packages
 
       - name: Download updater signatures
         env:

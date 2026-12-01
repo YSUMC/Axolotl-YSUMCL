@@ -15,15 +15,14 @@ const assets = release.assets
 if (!Array.isArray(assets)) {
 	throw new Error('Release metadata does not contain an assets array')
 }
+if (release.tag_name && release.tag_name !== tag) {
+	throw new Error(`Release tag ${release.tag_name} does not match ${tag}`)
+}
 
 const targets = [
 	{
 		platforms: ['darwin-aarch64', 'darwin-x86_64'],
 		assetSuffix: '_universal.app.tar.gz',
-	},
-	{
-		platforms: ['linux-aarch64'],
-		assetSuffix: '_aarch64.AppImage.tar.gz',
 	},
 	{
 		platforms: ['linux-x86_64'],
@@ -36,6 +35,7 @@ const targets = [
 ]
 
 const platforms = {}
+const repository = process.env.GITHUB_REPOSITORY || 'YSUMC/Axolotl-YSUMCL'
 
 for (const target of targets) {
 	const matches = assets.filter((asset) => asset.name?.endsWith(target.assetSuffix))
@@ -52,7 +52,11 @@ for (const target of targets) {
 	}
 
 	const signature = fs.readFileSync(signaturePath, 'utf8')
-	const url = asset.browser_download_url ?? asset.url
+	// Draft browser_download_url values have transient untagged-* paths. Write the
+	// final tag URL so signatures and the manifest can still be checked before publication.
+	const url = release.draft
+		? `https://github.com/${repository}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(asset.name)}`
+		: asset.browser_download_url ?? asset.url
 	if (!url) {
 		throw new Error(`Release asset ${asset.name} does not contain a download URL`)
 	}

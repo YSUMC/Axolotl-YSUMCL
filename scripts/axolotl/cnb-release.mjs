@@ -9,11 +9,12 @@ const repo = process.env.CNB_REPO_SLUG || 'axlmc/Axolotl'
 const token = process.env.CNB_TOKEN
 const tokenUser = process.env.CNB_TOKEN_USER_NAME || 'cnb'
 const repoUrl = process.env.CNB_REPO_URL_HTTPS || `https://cnb.cool/${repo}.git`
+const githubRepository = process.env.GITHUB_REPOSITORY || 'YSUMC/Axolotl-YSUMCL'
 const githubReleaseBaseUrl = (
-	process.env.GITHUB_RELEASE_BASE_URL || 'https://github.com/Mystic-Stars/Axolotl/releases/download'
+	process.env.GITHUB_RELEASE_BASE_URL || `https://github.com/${githubRepository}/releases/download`
 ).replace(/\/$/, '')
 const githubApiBaseUrl = (
-	process.env.GITHUB_API_BASE_URL || 'https://api.github.com/repos/Mystic-Stars/Axolotl'
+	process.env.GITHUB_API_BASE_URL || `https://api.github.com/repos/${githubRepository}`
 ).replace(/\/$/, '')
 const configuredAssetMirrorConcurrency = Number(process.env.ASSET_MIRROR_CONCURRENCY || 4)
 const assetMirrorConcurrency =
@@ -236,10 +237,10 @@ function createCnbManifest(githubManifest, mirroredNames) {
 	const requiredPlatforms = [
 		'darwin-aarch64',
 		'darwin-x86_64',
-		'linux-aarch64',
 		'linux-x86_64',
 		'windows-x86_64',
 	]
+	if (githubManifest.platforms?.['linux-aarch64']) requiredPlatforms.push('linux-aarch64')
 	const platforms = {}
 	for (const platform of requiredPlatforms) {
 		const update = githubManifest.platforms?.[platform]
