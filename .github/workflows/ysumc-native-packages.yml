@@ -1,0 +1,103 @@
+name: YSUMC macOS and Linux packages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ysu-dev]
+    paths:
+      - '.github/workflows/ysumc-native-packages.yml'
+      - '.github/actions/setup-desktop-build/**'
+      - 'apps/app/tauri*.json'
+      - 'scripts/axolotl/stage-release-assets.mjs'
+      - 'scripts/axolotl/native-packages.test.mjs'
+  workflow_call:
+    inputs:
+      release-tag:
+        description: Version tag for a signed release
+        type: string
+        required: true
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY:
+        required: true
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x64
+            runner: ubuntu-24.04
+            platform: linux
+            target: x86_64-unknown-linux-gnu
+            bundles: appimage,deb,rpm
+          - name: macOS universal
+            runner: macos-15
+            platform: macos
+            target: universal-apple-darwin
+            bundles: app,dmg
+    runs-on: ${{ matrix.runner }}
+    env:
+      SQLX_OFFLINE: 'true'
+      RELEASE_TAG: ${{ inputs.release-tag }}
+      BUILD_TARGET: ${{ matrix.target }}
+      BUNDLE_FORMATS: ${{ matrix.bundles }}
+      TAURI_BUNDLER_DMG_IGNORE_CI: ${{ matrix.platform == 'macos' && 'true' || '' }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: ./.github/actions/setup-desktop-build
+        with:
+          profile: release
+          save-cache: 'true'
+          prepare-resources: ${{ inputs.release-tag == '' }}
+      - name: Check packaging and updater contracts
+        run: node --test scripts/axolotl/native-packages.test.mjs
+      - name: Install both macOS targets
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Set the release version
+        if: inputs.release-tag != ''
+        run: node scripts/axolotl/set-version.mjs "$RELEASE_TAG"
+      - name: Build native packages
+        env:
+          BUNDLE_CONFIG: ${{ inputs.release-tag && 'tauri-updater.conf.json' || 'tauri-ci.conf.json' }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.release-tag && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.release-tag && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
+        run: |
+          if [[ -n "$RELEASE_TAG" && -z "$TAURI_SIGNING_PRIVATE_KEY" ]]; then
+            echo "::error::A release requires the Tauri updater signing key"
+            exit 1
+          fi
+          pnpm --filter @modrinth/app tauri build --ci --target "$BUILD_TARGET" \
+            --bundles "$BUNDLE_FORMATS" --config tauri-release.conf.json --config "$BUNDLE_CONFIG" -- --locked
+      - name: Verify the packaged macOS executable contains Intel and Apple Silicon
+        if: runner.os == 'macOS'
+        run: |
+          apps=(target/"$BUILD_TARGET"/release/bundle/macos/*.app)
+          test "${#apps[@]}" -eq 1
+          executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "${apps[0]}/Contents/Info.plist")
+          lipo "${apps[0]}/Contents/MacOS/$executable" -verify_arch arm64 x86_64
+      - name: Collect and check the requested package formats
+        env:
+          PACKAGE_PLATFORM: ${{ matrix.platform }}
+        run: |
+          args=()
+          if [[ -z "$RELEASE_TAG" ]]; then args+=(--installers-only); fi
+          node scripts/axolotl/stage-release-assets.mjs --platform "$PACKAGE_PLATFORM" \
+            --input "target/$BUILD_TARGET/release/bundle" --output target/native-packages "${args[@]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ysumcl-${{ matrix.platform }}-packages
+          path: target/native-packages/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14

@@ -122,6 +122,10 @@ Axolotl 的产品改动主要位于：
 
 本仓库**不包含** Modrinth 网站、Labrinth API 或其运营服务源码。桌面端保留对 Modrinth 公共 API 的客户端兼容；如果需要参考上游实现，请仅手动挑选与 Axolotl 产品相关的改动，避免直接合并无关代码。
 
+## 构建 macOS 和 Linux 安装包
+
+`ysu-dev` 上的原生打包配置变更会触发 **YSUMC macOS and Linux packages**。在 GitHub Actions 对应运行的 **Artifacts** 中可以下载 `ysumcl-macos-packages`（Intel 和 Apple Silicon 共用一个 DMG）和 `ysumcl-linux-packages`（x64 的 AppImage、DEB、RPM）。这些构建沿用分支中的版本号。发布版本标签时，同一套流程会额外生成带签名的自动更新包。
+
 ## 发布新版本
 
 发布流程由 [`.github/workflows/axolotl-release.yml`](.github/workflows/axolotl-release.yml) 自动完成。版本号以 Git 标签为准，必须符合[语义化版本格式](https://semver.org/lang/zh-CN/)。

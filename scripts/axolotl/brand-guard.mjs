@@ -45,17 +45,21 @@ for (const root of roots) {
 }
 
 const tauriConfig = JSON.parse(await readFile('apps/app/tauri.conf.json', 'utf8'))
+const { ysumc } = JSON.parse(await readFile('brands/catalog.json', 'utf8'))
+const linuxConfig = JSON.parse(await readFile('apps/app/tauri.linux.conf.json', 'utf8'))
 const frontendConfig = await readFile('apps/app-frontend/src/config.ts', 'utf8')
 const requiredInvariants = [
-	['product name', tauriConfig.productName === 'Axolotl Launcher'],
-	['bundle identifier', tauriConfig.identifier === 'red.ghs.axolotl'],
+	['product name', tauriConfig.productName === ysumc.productName],
+	['binary name', tauriConfig.mainBinaryName === ysumc.productName],
+	['Linux binary name', linuxConfig.mainBinaryName === tauriConfig.mainBinaryName],
+	['bundle identifier', tauriConfig.identifier === ysumc.identifier],
 	[
 		'deep-link scheme',
-		tauriConfig.plugins?.['deep-link']?.desktop?.schemes?.includes('axolotl') === true,
+		tauriConfig.plugins?.['deep-link']?.desktop?.schemes?.includes(ysumc.scheme) === true,
 	],
 	[
 		'User-Agent format',
-		frontendConfig.includes('garbage-human-studio/axolotl/${version} (${os})'),
+		frontendConfig.includes('${launcherBrand.id}/launcher/${version} (${os})'),
 	],
 	[
 		'private Modrinth services disabled',

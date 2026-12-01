@@ -7,6 +7,10 @@ import { fileURLToPath } from 'node:url'
 export const root = fileURLToPath(new URL('../..', import.meta.url))
 export const app = path.join(root, 'apps/app')
 
+export function mainBinaryName() {
+    return JSON.parse(fs.readFileSync(path.join(app, 'tauri.conf.json'), 'utf8')).mainBinaryName
+}
+
 export function run(command, args, options = {}) {
     const shell = process.platform === 'win32' && /(?:pnpm|npm|\.bat|\.cmd)$/.test(command)
     const invocation = shell
