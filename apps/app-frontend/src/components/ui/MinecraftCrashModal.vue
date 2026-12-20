@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { AxolotlBrandConfig } from '@/config'
 import {
     ClipboardCopyIcon,
     ExternalIcon,
@@ -38,6 +37,7 @@ import {
 } from '@/composables/useCrashAnalysis'
 import { useLogAgent } from '@/composables/useLogAgent'
 import type { MinecraftLaunchErrorPayload } from '@/composables/useMinecraftLaunchError'
+import { AxolotlBrandConfig } from '@/config'
 import { getAIState } from '@/helpers/ai'
 import { process_listener } from '@/helpers/events.js'
 import { get as getInstance } from '@/helpers/instance'
@@ -1174,7 +1174,10 @@ async function openAIAnalysis(): Promise<void> {
 }
 
 async function refreshAIAvailability(): Promise<void> {
-    if (!AxolotlBrandConfig.capabilities.ai) { localAvailable.value = false; return }
+    if (!AxolotlBrandConfig.capabilities.ai) {
+        localAvailable.value = false
+        return
+    }
     try {
         const [settings, aiSettings] = await Promise.all([
             get_log_share_settings(),
@@ -1231,7 +1234,8 @@ async function handleProcessEvent(event: ProcessEvent): Promise<void> {
         if (!mounted || activeRuns.get(event.instance_id) !== event.uuid) return
 
         if (
-            AxolotlBrandConfig.capabilities.ai && shouldUseLogShareAutoAnalysis({
+            AxolotlBrandConfig.capabilities.ai &&
+            shouldUseLogShareAutoAnalysis({
                 ...logShareSettings.value,
                 ai_source: defaultSource.value,
             })
@@ -1388,8 +1392,8 @@ defineExpose({
                 </div>
 
                 <div
-                    class="mt-auto flex flex-col gap-3 border-0 border-t border-solid border-surface-4 pt-4"
                     v-if="AxolotlBrandConfig.capabilities.ai"
+                    class="mt-auto flex flex-col gap-3 border-0 border-t border-solid border-surface-4 pt-4"
                     data-testid="crash-analysis-controls"
                 >
                     <div class="flex items-center justify-between gap-2">
@@ -1693,7 +1697,8 @@ defineExpose({
         "
         max-width="min(42rem, 90vw)"
     >
-        <LogShareSettings v-if="AxolotlBrandConfig.capabilities.ai"
+        <LogShareSettings
+            v-if="AxolotlBrandConfig.capabilities.ai"
             local-setup
             @open-providers="openProviderSettings"
             @saving-change="localSetupSaving = $event"
