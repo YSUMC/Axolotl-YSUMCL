@@ -13,6 +13,8 @@ use tauri::Runtime;
 use tauri::ipc::Response;
 use uuid::Uuid;
 
+mod vanilla;
+
 const CHUNK_SIZE: i32 = 16;
 const CHUNK_VOLUME: usize = 16 * 16 * 16;
 const MAX_FILE_SIZE: u64 = 256 * 1024 * 1024;
@@ -624,6 +626,16 @@ fn parse_schematic(
         .to_string();
     if root.get::<_, &NbtCompound>("Regions").is_ok() {
         parse_litematic(
+            root,
+            path.to_string_lossy().to_string(),
+            file_name,
+            source_instance_id,
+            cancellation,
+        )
+    } else if root.get::<_, &NbtList>("size").is_ok()
+        && root.get::<_, &NbtList>("blocks").is_ok()
+    {
+        vanilla::parse(
             root,
             path.to_string_lossy().to_string(),
             file_name,

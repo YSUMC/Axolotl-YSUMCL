@@ -25,6 +25,7 @@ import {
 } from '@/helpers/remote-announcements'
 import { getUpdateChannel } from '@/helpers/settings'
 import { ysumcAccount } from '@/helpers/ysumc-session'
+import { clubAnnouncementFeed } from '@/store/club-experience'
 
 const props = defineProps<{ ready: boolean; previewOnly?: boolean }>()
 const { formatMessage } = useVIntl()
@@ -116,6 +117,7 @@ function persist() {
     }
 }
 function emitState() {
+    if (!props.previewOnly) clubAnnouncementFeed.value = [...items.value]
     window.dispatchEvent(
         new CustomEvent(REMOTE_ANNOUNCEMENTS_UPDATED_EVENT, {
             detail: {
@@ -138,9 +140,10 @@ function openCenter(item?: RemoteAnnouncement) {
     }
     void nextTick(() => modal.value?.show())
 }
-function handleOpenCenter() {
+function handleOpenCenter(event?: Event) {
     if (props.previewOnly) return
-    openCenter()
+    const id = event instanceof CustomEvent ? event.detail?.id : undefined
+    openCenter(typeof id === 'string' ? items.value.find((item) => item.id === id) : undefined)
     void refresh()
 }
 async function show(item: RemoteAnnouncement) {

@@ -39,6 +39,8 @@ pub struct ManagedManifest {
     #[serde(default)]
     pub cloud_map_url: Option<String>,
     #[serde(default)]
+    pub experience: serde_json::Value,
+    #[serde(default)]
     pub schema: u32,
     #[serde(default)]
     pub generated_at: Option<String>,
@@ -62,6 +64,10 @@ pub struct ManagedLauncherPolicy {
 /// One managed instance declared by a manifest.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ManagedInstanceSpec {
+    #[serde(default)]
+    pub pinned: bool,
+    #[serde(default, deserialize_with = "deserialize_instance_tags")]
+    pub tags: Vec<String>,
     #[serde(default)]
     pub source: Option<interop::Source>,
     pub id: String,
@@ -125,6 +131,8 @@ pub struct ManagedSyncReport {
     pub diagnostics: Vec<String>,
     #[serde(default)]
     pub cloud_map_url: Option<String>,
+    #[serde(default)]
+    pub experience: serde_json::Value,
     pub schema: u32,
     pub offline: bool,
     pub synced_at: i64,
@@ -156,6 +164,8 @@ pub enum ManagedInstanceActionKind {
 /// Local record of one managed instance.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ManagedInstanceRecord {
+    #[serde(default)]
+    pub tags: Vec<String>,
     pub server_instance_id: String,
     pub instance_id: String,
     pub revision: i64,
@@ -199,6 +209,7 @@ struct ManagedGateRow {
 impl From<ManagedInstanceRow> for ManagedInstanceRecord {
     fn from(row: ManagedInstanceRow) -> Self {
         Self {
+            tags: Vec::new(),
             server_instance_id: row.server_instance_id,
             instance_id: row.instance_id,
             revision: row.revision,
@@ -294,6 +305,7 @@ pub async fn sync_manifest(
         diagnostics,
         schema,
         cloud_map_url,
+        experience,
         launcher,
         instances,
         ..
@@ -408,6 +420,7 @@ pub async fn sync_manifest(
         diagnostics,
         schema,
         cloud_map_url,
+        experience,
         offline,
         synced_at,
         launcher,
@@ -415,16 +428,61 @@ pub async fn sync_manifest(
     })
 }
 
+const INSTANCE_TAGS: [&str; 4] = ["permanent", "event", "minigame", "modded"];
+
+fn deserialize_instance_tags<'de, D>(
+    deserializer: D,
+) -> Result<Vec<String>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let value = serde_json::Value::deserialize(deserializer)?;
+    Ok(INSTANCE_TAGS
+        .into_iter()
+        .filter(|tag| {
+            value.as_array().is_some_and(|values| {
+                values.iter().any(|v| v.as_str() == Some(tag))
+            })
+        })
+        .map(str::to_owned)
+        .collect())
+}
+
+// Presentation metadata follows the latest catalog, not the installed revision.
+fn apply_catalog_tags(records: &mut [ManagedInstanceRecord], body: &str) {
+    if let Ok(manifest) = serde_json::from_str::<ManagedManifest>(body) {
+        for record in records.iter_mut().filter(|record| !record.retired) {
+            if let Some(spec) = manifest
+                .instances
+                .iter()
+                .find(|spec| spec.id == record.server_instance_id)
+            {
+                record.tags.clone_from(&spec.tags);
+            }
+        }
+    }
+}
+
 /// Local records of every known managed instance, ordered for display.
 #[tracing::instrument]
 pub async fn list_managed_instances()
 -> crate::Result<Vec<ManagedInstanceRecord>> {
     let state = State::get().await?;
-    Ok(list_rows(&state)
+    let mut records: Vec<_> = list_rows(&state)
         .await?
         .into_iter()
         .map(ManagedInstanceRecord::from)
-        .collect())
+        .collect();
+    let body: Option<String> = sqlx::query_scalar(
+        "SELECT body FROM managed_manifest_cache WHERE manifest_url = ?",
+    )
+    .bind(crate::branding::manifest_url())
+    .fetch_optional(&state.pool)
+    .await?;
+    if let Some(body) = body {
+        apply_catalog_tags(&mut records, &body);
+    }
+    Ok(records)
 }
 
 /// The native side selects the trusted pack. The complete spec is persisted in
@@ -532,6 +590,70 @@ pub async fn ensure_content_editable(instance_id: &str) -> crate::Result<()> {
         .into());
     }
     Ok(())
+}
+
+pub(crate) fn is_personal_resource_path(path: &str) -> bool {
+    let normalized = path.replace('\\', "/");
+    let mut parts = normalized.split('/');
+    matches!(
+        parts.next().map(str::to_ascii_lowercase).as_deref(),
+        Some("resourcepacks" | "shaderpacks" | "schematics")
+    ) && !normalized.contains(':')
+        && parts.clone().next().is_some()
+        && parts.all(|part| !part.is_empty() && part != "." && part != "..")
+}
+
+pub(crate) async fn ensure_content_path_editable(
+    instance_id: &str,
+    path: &str,
+) -> crate::Result<()> {
+    if !is_personal_resource_path(path) {
+        ensure_content_editable(instance_id).await?;
+    }
+    Ok(())
+}
+
+pub(crate) async fn ensure_content_id_editable(
+    instance_id: &str,
+    id: &str,
+) -> crate::Result<()> {
+    let state = State::get().await?;
+    let target = crate::state::instances::adapters::sqlite::content_rows::get_content_mutation_target(instance_id, id, &state.pool).await?;
+    ensure_content_path_editable(
+        instance_id,
+        target
+            .as_ref()
+            .and_then(|target| target.relative_path.as_deref())
+            .unwrap_or(id),
+    )
+    .await
+}
+
+#[cfg(test)]
+mod personal_resource_tests {
+    use super::is_personal_resource_path;
+    #[test]
+    fn only_personal_resource_trees_are_editable() {
+        for path in [
+            "resourcepacks/a.zip",
+            "shaderpacks/a.zip.disabled",
+            "schematics/folder/a.nbt",
+            "ResourcePacks\\a.zip",
+        ] {
+            assert!(is_personal_resource_path(path));
+        }
+        for path in [
+            "mods/a.jar",
+            "resourcepacks/../mods/a.jar",
+            "/resourcepacks/a.zip",
+            "shaderpacks/a:stream",
+            "schematics",
+            "schematics//a.nbt",
+            "config/a.json",
+        ] {
+            assert!(!is_personal_resource_path(path));
+        }
+    }
 }
 
 pub(crate) async fn verify_installed_mods(
@@ -1138,6 +1260,33 @@ mod tests {
                 .await
                 .unwrap();
         assert_eq!(snapshot, (body, 10));
+    }
+
+    #[test]
+    fn library_tags_follow_catalog_metadata_without_changing_installed_revision()
+     {
+        let mut manifest =
+            parse_manifest(crate::ysumc::MANIFEST_URL, &catalog().to_string())
+                .unwrap();
+        let mut records: Vec<ManagedInstanceRecord> = serde_json::from_value(serde_json::json!([{
+            "server_instance_id": manifest.instances[0].id, "instance_id":"local-game",
+            "revision":2, "target_revision":3, "name":"Game", "description":"", "icon_url":"",
+            "sort":0, "required":false, "retired":false, "server_address":"", "server_port":0, "updated":1
+        }])).unwrap();
+        manifest.instances[0].tags = vec!["event".into()];
+        apply_catalog_tags(
+            &mut records,
+            &serde_json::to_string(&manifest).unwrap(),
+        );
+        assert_eq!(records[0].tags, ["event"]);
+        assert_eq!(records[0].revision, 2);
+        assert_eq!(records[0].instance_id, "local-game");
+        manifest.instances[0].tags.clear();
+        apply_catalog_tags(
+            &mut records,
+            &serde_json::to_string(&manifest).unwrap(),
+        );
+        assert!(records[0].tags.is_empty());
     }
 
     #[test]

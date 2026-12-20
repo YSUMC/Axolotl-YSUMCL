@@ -21,6 +21,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import InstanceIcon from '@/components/ui/InstanceIcon.vue'
+import InstanceTags from '@/components/ui/InstanceTags.vue'
 import { useMinecraftLaunchError } from '@/composables/useMinecraftLaunchError'
 import { useNetworkStatus } from '@/composables/useNetworkStatus'
 import { trackEvent } from '@/helpers/analytics'
@@ -28,6 +29,7 @@ import { process_listener } from '@/helpers/events'
 import { install_existing_instance, install_pack_to_existing_instance } from '@/helpers/install'
 import { kill, run } from '@/helpers/instance'
 import { getDisplayInstanceIcon } from '@/helpers/instance-icons'
+import { managedInstanceTags } from '@/helpers/managed'
 import { get_by_instance_id } from '@/helpers/process'
 import { showInstanceInFolder } from '@/helpers/utils.js'
 import { handleSevereError } from '@/store/error.js'
@@ -224,7 +226,11 @@ onUnmounted(() => unlisten())
             <div
                 class="h-full flex items-center font-bold text-[var(--color-text-primary)] leading-normal"
             >
-                <span class="line-clamp-2">{{ instance.name }}</span>
+                <span class="line-clamp-2"
+                    ><InstanceTags :tags="managedInstanceTags(instance.id)" />{{
+                        instance.name
+                    }}</span
+                >
             </div>
             <div class="flex items-center">
                 <Button
@@ -371,7 +377,7 @@ onUnmounted(() => unlisten())
                 <p
                     class="m-0 w-full truncate text-base font-semibold leading-5 text-[var(--color-text-primary)]"
                 >
-                    {{ instance.name }}
+                    <InstanceTags :tags="managedInstanceTags(instance.id)" />{{ instance.name }}
                 </p>
                 <p
                     class="m-0 w-full truncate text-sm font-medium capitalize leading-[18px] text-[var(--color-text-default)]"
@@ -462,7 +468,7 @@ onUnmounted(() => unlisten())
                 <p
                     class="m-0 text-md font-bold text-[var(--color-text-primary)] leading-tight line-clamp-1"
                 >
-                    {{ instance.name }}
+                    <InstanceTags :tags="managedInstanceTags(instance.id)" />{{ instance.name }}
                 </p>
                 <div
                     class="flex items-center col-span-3 gap-1 text-[var(--color-text-tertiary)] font-semibold mt-auto"

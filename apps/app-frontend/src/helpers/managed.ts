@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { ref } from 'vue'
 
 import { installJobInstanceId, type InstallJobSnapshot, wait_for_install_job } from './install'
+import { type InstanceTag, normalizeInstanceTags } from './instance-tags'
 
 /**
  * Mirror of the server manifest documented in `docs/launcher-protocol.md`.
@@ -36,6 +37,8 @@ export interface ManagedServerSpec {
 }
 
 export interface ManagedInstanceSpec {
+    pinned?: boolean
+    tags?: InstanceTag[]
     source?: {
         siteId: string
         domain: string
@@ -56,6 +59,7 @@ export interface ManagedInstanceSpec {
 }
 
 export interface ManagedManifest {
+    experience?: unknown
     site?: ManagedSite | null
     diagnostics?: string[]
     cloud_map_url?: string | null
@@ -75,6 +79,7 @@ export interface ManagedInstanceAction {
 }
 
 export interface ManagedSyncReport {
+    experience?: unknown
     site?: ManagedSite | null
     diagnostics?: string[]
     cloud_map_url?: string | null
@@ -93,6 +98,7 @@ export interface ManagedSite {
 }
 
 export interface ManagedInstanceRecord {
+    tags?: InstanceTag[]
     server_instance_id: string
     instance_id: string
     revision: number
@@ -117,6 +123,11 @@ export const MANAGED_PACK_KIND = 'mrpack'
  * This is a UI cache; launch eligibility is checked separately by the runtime.
  */
 const managedInstanceIds = ref<Set<string>>(new Set())
+const managedTags = ref<Map<string, InstanceTag[]>>(new Map())
+
+export function managedInstanceTags(instanceId: string): InstanceTag[] {
+    return managedTags.value.get(instanceId) ?? []
+}
 
 /** Re-reads the managed instance ids. Safe to call before any sync. */
 export async function refreshManagedInstanceIds(): Promise<Set<string>> {
@@ -147,7 +158,13 @@ export async function managed_sync(manifestUrl: string) {
 }
 
 export async function managed_list() {
-    return await invoke<ManagedInstanceRecord[]>('plugin:instance|managed_list')
+    const records = await invoke<ManagedInstanceRecord[]>('plugin:instance|managed_list')
+    managedTags.value = new Map(
+        records
+            .filter((r) => r.instance_id && !r.retired)
+            .map((r) => [r.instance_id, normalizeInstanceTags(r.tags)]),
+    )
+    return records
 }
 
 export async function managed_mark_installed(
