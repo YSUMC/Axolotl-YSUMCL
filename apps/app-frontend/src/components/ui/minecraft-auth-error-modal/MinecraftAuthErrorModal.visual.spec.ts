@@ -2,6 +2,7 @@ import IntlMessageFormat from 'intl-messageformat'
 import { afterEach, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 
+import { AxolotlBrandConfig } from '@/config'
 import { mountThemed, waitFor } from '@/test/visual-harness'
 
 import { I18N_INJECTION_KEY } from '../../../../../../packages/ui/src/providers/i18n'
@@ -58,11 +59,14 @@ it('keeps both sign-in recovery actions compact and inside the modal at normal a
     await waitFor(() => !!document.querySelector('.modal-container.shown'))
     await waitFor(() => getComputedStyle(document.querySelector('.modal-body')!).opacity === '1')
     const body = document.querySelector<HTMLElement>('.modal-body')!
-    const support = body.querySelector<HTMLElement>('a[href*="/issues"]')!
+    const support = [...body.querySelectorAll<HTMLAnchorElement>('a[href]')].find((link) =>
+        link.textContent?.includes('Contact support'),
+    )!
     const retry = [...body.querySelectorAll<HTMLElement>('button')].find((button) =>
         button.textContent?.includes('Sign in again'),
     )!
-    expect(support.textContent).toContain('Contact support')
+    expect(support).toBeTruthy()
+    expect(support.href).toBe(new URL(AxolotlBrandConfig.supportUrl).href)
     expect(retry).toBeTruthy()
     expect(support.getBoundingClientRect().width).toBeLessThan(body.clientWidth / 2)
     expect(retry.getBoundingClientRect().width).toBeLessThan(body.clientWidth / 2)

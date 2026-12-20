@@ -229,7 +229,8 @@ it('loads original End city and ship geometry on demand and switches modes witho
     ;(wrapper.element as HTMLElement).style.cssText =
         'width: 430px; background: var(--surface-2); color: var(--color-text-primary); padding: 12px'
     const canvas = wrapper.get('canvas').element as HTMLCanvasElement
-    await vi.waitFor(() => expect(canvas.dataset.ready).toBe('true'))
+    // Initial WebGL setup can take more than a second on software-rendered CI workers.
+    await vi.waitFor(() => expect(canvas.dataset.ready).toBe('true'), { timeout: 5000 })
     await vi.waitFor(() => expect(Number(canvas.dataset.chestCount)).toBeGreaterThan(0))
     expect(canvas.dataset.renderMode).toBe('frames')
     const gl = canvas.getContext('webgl2')!

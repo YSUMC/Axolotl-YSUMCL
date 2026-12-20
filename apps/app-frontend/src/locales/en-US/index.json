@@ -1,4 +1,238 @@
 {
+    "blueprints.official-resources": {"message": "Official mods are checked at each launch. Update the modpack from Home; resource packs, shaders and blueprints can be managed here."},
+    "blueprints.title": {"message": "Create blueprints"},
+    "blueprints.import": {"message": "Import NBT"},
+    "blueprints.refresh": {"message": "Refresh"},
+    "blueprints.folder": {"message": "Open folder"},
+    "blueprints.search": {"message": "Search blueprints"},
+    "blueprints.empty": {"message": "No NBT blueprints here. Import a file or drop it here to get started."},
+    "blueprints.select": {"message": "Select a blueprint to preview."},
+    "blueprints.loading": {"message": "Reading blueprint…"},
+    "blueprints.rename": {"message": "Rename"},
+    "blueprints.remove": {"message": "Remove"},
+    "blueprints.confirm-remove": {"message": "Remove {name}? A recovery copy will be kept in the game folder’s .launcher-blueprint-trash directory."},
+    "blueprints.save": {"message": "Save"},
+    "blueprints.cancel": {"message": "Cancel"},
+    "blueprints.confirm-import": {"message": "Copy {count} blueprint files into schematics? Existing files with the same name will be skipped."},
+    "blueprints.imported": {"message": "Copied {copied} · Skipped {skipped} · Failed {failed}"},
+    "blueprints.nbt-only": {"message": "Choose .nbt blueprint files."},
+    "blueprints.materials": {"message": "Block list"},
+    "blueprints.count": {"message": "{count} blocks"},
+    "blueprints.layer": {"message": "Show up to layer {layer}"},
+    "blueprints.reset": {"message": "Reset view"},
+    "blueprints.controls": {"message": "Drag to rotate · Scroll to zoom · Right-drag to pan"},
+    "blueprints.simplified": {"message": "Block layout preview. Mod-specific shapes and animations may look different in game. Counts include fluids and multi-block parts, not a crafting shopping list."},
+    "blueprints.large": {"message": "This blueprint is too large for the 3D preview (over 200,000 blocks). Its block list is still available."},
+    "blueprints.render-failed": {"message": "3D preview is unavailable. The block list is still available."},
+    "blueprints.truncated": {"message": "This directory is very large; some files are not shown."},
+    "club.home.arrange": { "message": "Auto arrange" },
+    "club.home.front": { "message": "Bring to front" },
+    "club.home.back": { "message": "Send to back" },
+    "club.home.selected-widget": { "message": "Selected section" },
+    "club.home.width-pixels": { "message": "Width (px)" },
+    "club.home.height-pixels": { "message": "Height (px)" },
+    "club.home.auto-height": { "message": "Auto height" },
+    "club.home.resize-width": { "message": "Resize width (drag or use arrow keys)" },
+    "club.home.resize-height": { "message": "Resize height (drag or use arrow keys)" },
+    "club.home.resize-both": { "message": "Resize width and height (drag or use arrow keys)" },
+    "club.home.resize-hint": { "message": "Drag a title to move a section. Resize its edges or enter a size; the contents shrink to fit. Release to save; Esc cancels. Auto arrange tidies the layout." },
+    "club.onboarding.resources.description": { "message": "Use + to add folders for blueprints, models or other files. Open a shortcut to drop in files, then confirm the copy. Browse game directory opens a read-only view." },
+    "club.onboarding.customize.title": { "message": "Make this home yours" },
+    "club.onboarding.resources.title": { "message": "Keep your resource folders close" },
+    "club.onboarding.customize.description": { "message": "Customize home lets you place sections anywhere, resize them with their contents, or add your own links. Use Auto arrange to tidy up. Club activities and maps update from your club administrator." },
+    "club.home.customize": {
+        "message": "Customize home"
+    },
+    "club.home.done": {
+        "message": "Done"
+    },
+    "club.home.reset": {
+        "message": "Restore layout"
+    },
+    "club.home.welcome": {
+        "message": "Welcome"
+    },
+    "club.home.account": {
+        "message": "Account"
+    },
+    "club.home.catalog": {
+        "message": "Servers and modpacks"
+    },
+    "club.activities.title": {
+        "message": "Club activities"
+    },
+    "club.maps.title": {
+        "message": "Online maps"
+    },
+    "club.web.title": {
+        "message": "Web page"
+    },
+    "club.home.links": {
+        "message": "My links"
+    },
+    "club.home.add-link": {
+        "message": "Add link"
+    },
+    "club.field.title": {
+        "message": "Name"
+    },
+    "club.field.url": {
+        "message": "HTTPS address"
+    },
+    "club.field.invalid-url": {
+        "message": "Enter a name and a valid HTTPS address."
+    },
+    "club.action.save": {
+        "message": "Save"
+    },
+    "club.action.cancel": {
+        "message": "Cancel"
+    },
+    "club.action.remove": {
+        "message": "Remove"
+    },
+    "club.home.move-before": {
+        "message": "Move earlier"
+    },
+    "club.home.move-after": {
+        "message": "Move later"
+    },
+    "club.home.drag": {
+        "message": "Drag to move"
+    },
+    "club.home.full-width": {
+        "message": "Full width"
+    },
+    "club.home.half-width": {
+        "message": "Half width"
+    },
+    "club.home.save-failed": {
+        "message": "Could not save these changes. Free up local storage and try again."
+    },
+    "club.action.refresh": {
+        "message": "Refresh"
+    },
+    "club.action.browser": {
+        "message": "Open in browser"
+    },
+    "club.embed.hint": {
+        "message": "If this website does not allow embedding, open it in your browser."
+    },
+    "club.maps.empty": {
+        "message": "No maps are currently published."
+    },
+    "club.embed.unavailable": {
+        "message": "This page is no longer available."
+    },
+    "club.refresh-failed": {
+        "message": "Could not refresh. Please try again."
+    },
+    "club.action.details": {
+        "message": "View details"
+    },
+    "club.activities.announcements": {
+        "message": "Announcements"
+    },
+    "club.activities.all": {
+        "message": "All"
+    },
+    "club.activities.event": {
+        "message": "Activity"
+    },
+    "club.activities.checkin": {
+        "message": "In-person check-in"
+    },
+    "club.activities.announcement": {
+        "message": "Announcement"
+    },
+    "club.activities.upcoming": {
+        "message": "Upcoming"
+    },
+    "club.activities.ongoing": {
+        "message": "In progress"
+    },
+    "club.activities.past": {
+        "message": "Ended"
+    },
+    "club.activities.notice": {
+        "message": "Notice"
+    },
+    "club.activities.empty": {
+        "message": "No activities have been published yet."
+    },
+    "club.loading": {
+        "message": "Loading…"
+    },
+    "club.paths.directory": {
+        "message": "Directory"
+    },
+    "club.paths.add": {
+        "message": "Add directory shortcut"
+    },
+    "club.paths.edit": {
+        "message": "Edit directory shortcut"
+    },
+    "club.paths.all": {
+        "message": "Browse game directory"
+    },
+    "club.paths.relative": {
+        "message": "Path relative to the game directory"
+    },
+    "club.paths.example": {
+        "message": "e.g. schematics or saves/My World/schematics"
+    },
+    "club.paths.choose": {
+        "message": "Choose directory"
+    },
+    "club.paths.invalid": {
+        "message": "Choose a directory inside this game folder, or enter a relative path without .."
+    },
+    "club.paths.readonly": {
+        "message": "Read-only browser"
+    },
+    "club.paths.parent": {
+        "message": "Parent directory"
+    },
+    "club.paths.empty": {
+        "message": "This directory is empty or has not been created yet."
+    },
+    "club.paths.import": {
+        "message": "Import files"
+    },
+    "club.paths.import-hint": {
+        "message": "Drop files here to copy them to this directory. Existing files are skipped."
+    },
+    "club.paths.confirm": {
+        "message": "Copy {count} files to {path}?"
+    },
+    "club.paths.result": {
+        "message": "Copied {copied}; skipped {skipped}; failed {failed}."
+    },
+    "club.paths.size": {
+        "message": "Size"
+    },
+    "club.paths.search": {
+        "message": "Find a file or directory"
+    },
+    "club.paths.unavailable": {
+        "message": "This file cannot be opened here."
+    },
+    "club.paths.reveal": {
+        "message": "Show in file manager"
+    },
+    "club.paths.open": {
+        "message": "Open directory shortcut"
+    },
+    "club.paths.too-many": {
+        "message": "Import up to 256 files at a time."
+    },
+    "club.paths.truncated": {
+        "message": "This directory has more than 10,000 entries. Use your file manager to view all files."
+    },
+    "app.instance-tag.permanent": { "message": "Permanent" },
+    "app.instance-tag.event": { "message": "Event" },
+    "app.instance-tag.minigame": { "message": "Minigame" },
+    "app.instance-tag.modded": { "message": "Modded" },
     "app.close-launcher.product-title": {
         "message": "Choose how to close {productName}"
     },
@@ -8013,7 +8247,7 @@
         "message": "The main controls"
     },
     "app.onboarding.instance-tabs.description": {
-        "message": "Use these tabs for content, files, screenshots, worlds, and logs. Filter content by installation platform or ownership. Duplicate resources start collapsed; expand a group to inspect each file or update every updatable copy together. Installations, Mod updates, and version switches use a dependency preview. Review missing or conflicting dependencies before continuing; use + to add optional dependencies. Compatibility exceptions apply only to the selected release and dimension. Restore recorded updates from verified history backups, or open Old files and backups in the content toolbar to search, select, and review manual cleanup. Content download settings control Chinese filenames and preserved local prefixes and suffixes."
+        "message": "Use these tabs for content, files, screenshots, worlds, and logs. The Create blueprints tab appears when this instance has a schematics folder; import NBT files there to preview and manage them. Filter content by installation platform or ownership. Duplicate resources start collapsed; expand a group to inspect each file or update every updatable copy together. Installations, Mod updates, and version switches use a dependency preview. Review missing or conflicting dependencies before continuing; use + to add optional dependencies. Compatibility exceptions apply only to the selected release and dimension. Restore recorded updates from verified history backups, or open Old files and backups in the content toolbar to search, select, and review manual cleanup. Content download settings control Chinese filenames and preserved local prefixes and suffixes."
     },
     "app.onboarding.instance-tabs.title": {
         "message": "The rest of the workshop"
@@ -15582,7 +15816,7 @@
         "message": "从这里，进入我们的世界。管理你的角色，获取官方整合包，也可以自由下载和创建自己的实例。"
     },
     "ysumc.login": {
-        "message": "登录 YSUMC 账号"
+        "message": "Sign in to YSUMC"
     },
     "ysumc.register": {
         "message": "创建游戏账号"
@@ -15609,7 +15843,7 @@
         "message": "暂未发布官方整合包。你可以先创建实例或前往下载页。"
     },
     "ysumc.unavailable": {
-        "message": "暂时无法连接 YSUMC 服务。请稍后重试；已安装的游戏仍可从“我的游戏”打开。"
+        "message": "YSUMC is temporarily unavailable. Try again later. You can still launch installed games from My Games."
     },
     "ysumc.install": {
         "message": "安装整合包"
@@ -15648,7 +15882,7 @@
         "message": "当前角色"
     },
     "ysumc.change": {
-        "message": "切换 YSUMC 账号"
+        "message": "Switch YSUMC account"
     },
     "ysumc.website": {
         "message": "协会官网"

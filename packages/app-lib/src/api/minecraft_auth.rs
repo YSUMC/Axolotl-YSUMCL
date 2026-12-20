@@ -342,6 +342,11 @@ pub async fn users(offline_mode: bool) -> crate::Result<Vec<MinecraftUser>> {
 pub async fn validate_ysumc_session() -> crate::Result<Option<String>> {
     let state = State::get().await?;
     let credential = Credentials::get_default_credential(&state.pool).await?;
+    if crate::branding::active().id == "mutmc" {
+        if let Some(account) = credential.as_ref() {
+            crate::api::launcher_site::verify_premium(account).await?;
+        }
+    }
     Ok(credential
         .filter(|account| {
             crate::branding::accepts_account(

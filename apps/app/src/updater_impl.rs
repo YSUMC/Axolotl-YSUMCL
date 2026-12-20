@@ -15,8 +15,6 @@ use theseus::{
 use tokio::time::Instant;
 use url::Url;
 
-const UPDATE_SERVER_BASE: &str = "https://skin.ysumc.net/";
-
 // The updater plugin builds `Update` with no request timeout, so a stalled
 // connection would hang the download forever. Bound the whole download.
 const UPDATE_DOWNLOAD_TIMEOUT: std::time::Duration =
@@ -90,32 +88,9 @@ fn apt_deb_arch() -> Result<&'static str> {
 async fn fetch_apt_deb_asset(version: &str) -> Result<AptDebAsset> {
     let url =
         format!("{}/update/versions", theseus::branding::active().api_base);
-    let catalog: VersionsResponse = if theseus::branding::active().id == "ysumc"
-    {
+    let catalog: VersionsResponse =
         serde_json::from_str(&theseus::launcher_site::fetch_text(&url).await?)
-            .map_err(theseus::Error::from)?
-    } else {
-        let response = ClientBuilder::new()
-            .user_agent(launcher_user_agent())
-            .timeout(UPDATE_DOWNLOAD_TIMEOUT)
-            .build()?
-            .get(format!(
-                "{}/update/versions",
-                theseus::branding::active().api_base
-            ))
-            .send()
-            .await?;
-
-        if !response.status().is_success() {
-            return Err(Error::Network(format!(
-                "Failed to fetch update catalog: {}",
-                response.status()
-            ))
-            .into());
-        }
-
-        response.json().await?
-    };
+            .map_err(theseus::Error::from)?;
     let release = catalog
         .versions
         .iter()
@@ -148,13 +123,21 @@ async fn fetch_apt_deb_asset(version: &str) -> Result<AptDebAsset> {
         )))
     })?;
 
-    let url =
-        Url::parse(&format!("{UPDATE_SERVER_BASE}{}", artifact.relative_path))
-            .map_err(|error| {
-                theseus::Error::from(theseus::ErrorKind::OtherError(
-                    error.to_string(),
-                ))
-            })?;
+    let base = Url::parse(&theseus::branding::active().api_base)
+        .map_err(theseus::Error::from)?;
+    let url = base
+        .join(&format!(
+            "/{}",
+            artifact.relative_path.trim_start_matches('/')
+        ))
+        .map_err(theseus::Error::from)?;
+    if url.origin() != base.origin() || url.scheme() != "https" {
+        return Err(theseus::ErrorKind::InputError(
+            "Invalid installer catalog URL".into(),
+        )
+        .as_error()
+        .into());
+    }
 
     Ok(AptDebAsset {
         url,
@@ -172,6 +155,14 @@ fn update_channel(channel: &str) -> Result<&str> {
             format!("Unknown update channel: {channel}"),
         ))
         .into()),
+    }
+}
+
+fn channel_header() -> &'static str {
+    if theseus::branding::active().id == "mutmc" {
+        "X-MUTMC-Channel"
+    } else {
+        "X-YSUMC-Channel"
     }
 }
 
@@ -220,7 +211,7 @@ async fn check_with_endpoints<R: Runtime>(
         .pubkey(public_key)
         .endpoints(vec![update_endpoint()?])?
         .header("Accept", "application/json")?
-        .header("X-YSUMC-Channel", channel)?
+        .header(channel_header(), channel)?
         .header("X-Axolotl-Platform", platform)?
         .header("X-Axolotl-Version", current_version)?;
 
@@ -379,16 +370,18 @@ pub async fn enqueue_update_for_installation<R: Runtime>(
     let pending_data = webview.state::<PendingUpdateData>().inner();
 
     let update = webview.resources_table().get::<Update>(rid)?;
-    if theseus::branding::active().id == "ysumc" {
+    if matches!(theseus::branding::active().id.as_str(), "ysumc" | "mutmc") {
         let channel = update
             .headers
-            .get("X-YSUMC-Channel")
+            .get(channel_header())
             .and_then(|value| value.to_str().ok())
             .unwrap_or("release");
         let fresh = check_with_endpoints(&webview, channel).await?;
-        let allowed = fresh
-            .as_ref()
-            .is_some_and(|candidate| candidate.version == update.version);
+        let allowed = fresh.as_ref().is_some_and(|candidate| {
+            candidate.version == update.version
+                && (is_apt_linux()
+                    || candidate.download_url == update.download_url)
+        });
         if !allowed {
             return Err(theseus::ErrorKind::InputError("This account cannot receive this launcher update; check for updates again".into()).as_error().into());
         }

@@ -63,6 +63,7 @@ const { formatMessage, locale } = useVIntl()
 const props = withDefaults(
     defineProps<{
         bottomPadding?: boolean
+        locked?: boolean
     }>(),
     {
         bottomPadding: true,
@@ -1096,6 +1097,13 @@ const confirmUnlinkModal = ref<InstanceType<typeof ConfirmUnlinkModal>>()
 
 <template>
     <div class="flex flex-col gap-4" :class="{ 'pb-6': props.bottomPadding }">
+        <slot
+            v-if="
+                ctx.error.value ||
+                (!ctx.items.value.length && !(ctx.modpackItems?.value?.length ?? 0))
+            "
+            name="type-shortcuts"
+        />
         <template v-if="!ctx.loading.value">
             <div
                 v-if="ctx.error.value"
@@ -1117,6 +1125,7 @@ const confirmUnlinkModal = ref<InstanceType<typeof ConfirmUnlinkModal>>()
             >
                 <ContentToolbar
                     v-model:search-query="searchQuery"
+                    :inert="props.locked"
                     :searchable-item-count="searchableItemCount"
                     :content-type-label="ctx.contentTypeLabel.value"
                     :busy="ctx.isBusy.value"
@@ -1138,10 +1147,12 @@ const confirmUnlinkModal = ref<InstanceType<typeof ConfirmUnlinkModal>>()
                     :total-count="totalCount"
                     :filter-counts="filterCounts"
                     @toggle="toggleTypeFilter"
-                />
+                    ><slot name="type-shortcuts"
+                /></ContentTypeFilter>
 
                 <ContentCardTable
                     v-model:selected-ids="selectedIds"
+                    :inert="props.locked"
                     :items="tableItems"
                     :show-selection="true"
                     :expanded-groups="expandedGroups"
@@ -1241,6 +1252,7 @@ const confirmUnlinkModal = ref<InstanceType<typeof ConfirmUnlinkModal>>()
 
             <ContentEmptyState
                 v-else
+                :inert="props.locked"
                 :content-type-label="ctx.contentTypeLabel.value"
                 :busy="ctx.isBusy.value"
                 :busy-tooltip="ctx.busyMessage?.value"
@@ -1255,6 +1267,7 @@ const confirmUnlinkModal = ref<InstanceType<typeof ConfirmUnlinkModal>>()
         </template>
 
         <ContentSelectionBar
+            :inert="props.locked"
             :selected-items="selectedItems"
             :content-type-label="ctx.contentTypeLabel.value"
             :is-busy="ctx.isBusy.value"

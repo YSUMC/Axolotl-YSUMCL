@@ -43,6 +43,10 @@ struct Document {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Entry {
+    #[serde(default)]
+    pinned: bool,
+    #[serde(default, deserialize_with = "deserialize_instance_tags")]
+    tags: Vec<String>,
     id: String,
     name: String,
     summary: Option<String>,
@@ -105,6 +109,10 @@ struct FriendSite {
 
 #[derive(Deserialize)]
 struct FriendInstance {
+    #[serde(default)]
+    pinned: bool,
+    #[serde(default, deserialize_with = "deserialize_instance_tags")]
+    tags: Vec<String>,
     id: String,
     name: String,
     description: Option<String>,
@@ -200,6 +208,8 @@ fn convert(entry: Entry, index: usize) -> crate::Result<ManagedInstanceSpec> {
         ),
     };
     let spec = ManagedInstanceSpec {
+        pinned: entry.pinned,
+        tags: entry.tags,
         id: entry.id,
         name: entry.name,
         source: entry.source,
@@ -273,6 +283,7 @@ fn parse(body: &str) -> crate::Result<ManagedManifest> {
         generated_at: Some(doc.updated_at),
         launcher: None,
         cloud_map_url: None,
+        experience: serde_json::Value::Null,
         instances,
     })
 }
@@ -294,6 +305,7 @@ fn parse_friends(body: &str) -> crate::Result<ManagedManifest> {
         generated_at: Some(doc.generated_at),
         launcher: None,
         cloud_map_url: None,
+        experience: serde_json::Value::Null,
         instances: Vec::new(),
     };
     let mut ids = HashSet::new();
@@ -343,6 +355,8 @@ fn parse_friends(body: &str) -> crate::Result<ManagedManifest> {
                 };
                 convert(
                     Entry {
+                        pinned: item.pinned,
+                        tags: item.tags,
                         id: item.id,
                         name: item.name,
                         summary: item.description,
@@ -448,6 +462,7 @@ async fn request(
 fn merge_home_manifest(catalog: &mut ManagedManifest, home: &ManagedManifest) {
     catalog.launcher = home.launcher.clone();
     catalog.cloud_map_url = home.cloud_map_url.clone();
+    catalog.experience = home.experience.clone();
     let mut own: Vec<_> = home
         .instances
         .iter()

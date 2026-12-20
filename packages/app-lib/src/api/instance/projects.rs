@@ -155,6 +155,7 @@ pub async fn toggle_disable_project(
     project: &str,
     desired_enabled: Option<bool>,
 ) -> crate::Result<String> {
+    crate::managed::ensure_content_path_editable(instance_id, project).await?;
     let state = State::get().await?;
     let res = crate::state::instances::commands::toggle_disable_project(
         instance_id,
@@ -173,6 +174,8 @@ pub async fn rollback_project(
     instance_id: &str,
     project_path: &str,
 ) -> crate::Result<String> {
+    crate::managed::ensure_content_path_editable(instance_id, project_path)
+        .await?;
     let state = State::get().await?;
     let res = crate::state::instances::commands::rollback_project(
         instance_id,
@@ -190,6 +193,7 @@ pub async fn remove_project(
     instance_id: &str,
     project: &str,
 ) -> crate::Result<()> {
+    crate::managed::ensure_content_path_editable(instance_id, project).await?;
     let state = State::get().await?;
     crate::state::instances::commands::remove_project(
         instance_id,
@@ -228,6 +232,9 @@ pub async fn toggle_content_entries(
     content_ids: Vec<String>,
     desired_enabled: Option<bool>,
 ) -> crate::Result<Vec<ContentToggleResult>> {
+    for id in &content_ids {
+        crate::managed::ensure_content_id_editable(instance_id, id).await?;
+    }
     let state = State::get().await?;
     let results = crate::state::instances::commands::toggle_content_entries(
         instance_id,
@@ -270,6 +277,7 @@ pub(crate) async fn switch_content_entry_version(
     version_id: &str,
     reporter: Option<crate::install::InstallProgressReporter>,
 ) -> crate::Result<String> {
+    crate::managed::ensure_content_id_editable(instance_id, content_id).await?;
     let target = content_mutation_target(instance_id, content_id).await?;
     let path = target.relative_path.ok_or_else(|| {
         crate::ErrorKind::InputError(
@@ -325,6 +333,7 @@ pub async fn restore_pack_member_default(
     instance_id: &str,
     member_id: &str,
 ) -> crate::Result<Option<String>> {
+    crate::managed::ensure_content_id_editable(instance_id, member_id).await?;
     let state = State::get().await?;
     let target = content_rows::get_content_mutation_target(
         instance_id,
