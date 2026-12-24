@@ -104,11 +104,13 @@ import QuickInstanceSwitcher from '@/components/ui/QuickInstanceSwitcher.vue'
 import RemoteAnnouncements from '@/components/ui/RemoteAnnouncements.vue'
 import ResourceOperationPreviewModal from '@/components/ui/ResourceOperationPreviewModal.vue'
 import SplashScreen from '@/components/ui/SplashScreen.vue'
+import VoiceMicrophoneIcon from '@/components/ui/VoiceMicrophoneIcon.vue'
 import WindowControls from '@/components/ui/WindowControls.vue'
 import { useCheckDisableMouseover } from '@/composables/macCssFix.js'
 import { isOfflineAccountRestrictedError } from '@/composables/useAntiPiracyStatus'
 import { useDropImport } from '@/composables/useDropImport'
 import { rememberLauncherRelease } from '@/composables/useLauncherReleases'
+import { useLightweightMode } from '@/composables/useLightweightMode'
 import { minecraftLaunchErrorKey } from '@/composables/useMinecraftLaunchError'
 import { setupMojangAuthMonitor, useMojangAuthStatus } from '@/composables/useMojangAuth'
 import { useNetworkStatus } from '@/composables/useNetworkStatus'
@@ -178,6 +180,7 @@ import {
     isNetworkMetered,
     setRestartAfterPendingUpdate,
 } from '@/helpers/utils.js'
+import { useVoiceLobby, voiceLobbyMessages } from '@/helpers/voice-lobby'
 import {
     createWindowAppearanceController,
     type WindowFrameResult,
@@ -446,7 +449,13 @@ const javaDownloadConfirmationModal = ref()
 const pendingUpdateAnnouncementVersion = ref(null)
 const updateAnnouncementShowing = ref(false)
 
-setupMojangAuthMonitor(stateInitialized)
+const { voiceRoute, voiceStatus, closeVoiceLobby } = useVoiceLobby(ysumcAccount)
+const { active: lightweight, unloadPage } = useLightweightMode(
+    voiceStatus,
+    closeVoiceLobby,
+    handleError,
+)
+setupMojangAuthMonitor(computed(() => stateInitialized.value && !lightweight.value))
 const mojangAuth = useMojangAuthStatus()
 const authUnreachable = computed(() => !offline.value && mojangAuth.reachable.value === false)
 
@@ -469,6 +478,10 @@ const {
 let delayedUpdatePopupTimeout = null
 
 async function checkUpdates() {
+    if (lightweight.value) {
+        setTimeout(checkUpdates, 5 * 60 * 1000)
+        return
+    }
     if (!(await areUpdatesEnabled())) {
         console.log('Skipping update check as updates are disabled in this build or environment')
         updatesEnabled.value = false
@@ -1874,6 +1887,19 @@ async function hideDuringBackups() {
     await enterLightweightModeOnClose()
 }
 
+watch(lightweight, (active) => {
+    if (!active) return
+    // This window will be reused, including its close handlers and modals.
+    allowWindowClose = false
+    closeRequestInProgress.value = false
+    // Wait for the modal's disable-close prop to clear before calling hide.
+    if (closeChoiceOpen.value) void nextTick(() => closeChoiceModal.value?.hide())
+    if (suspensePending && unloadPage.value) {
+        suspensePending = false
+        onSuspenseResolve()
+    }
+})
+
 function onCloseChoiceModalHide() {
     // Closing the choice dialog is a cancellation; it must not trigger either
     // close behavior and must allow a subsequent close request to show it again.
@@ -2294,6 +2320,16 @@ watch(
     { immediate: true },
 )
 const loginGateVisible = computed(() => stateInitialized.value && !ysumcSignedIn.value)
+const voiceLobbyInBackground = computed(() => !!voiceRoute.value && route.name !== 'VoiceLobby')
+const voiceLobbyLabel = computed(() =>
+    formatMessage(
+        voiceStatus.value !== 'offline'
+            ? voiceLobbyMessages[voiceStatus.value]
+            : voiceLobbyInBackground.value
+              ? voiceLobbyMessages.background
+              : voiceLobbyMessages.title,
+    ),
+)
 watch(ysumcSignedIn, (signedIn) => {
     if (signedIn) void accounts.value?.refreshValues?.()
 })
@@ -2867,7 +2903,10 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
     <div id="teleports"></div>
     <div
         v-if="
-            stateInitialized && themeStore.customBackgroundPath && !themeStore.transparentBackground
+            stateInitialized &&
+            !lightweight &&
+            themeStore.customBackgroundPath &&
+            !themeStore.transparentBackground
         "
         class="launcher-background"
     >
@@ -2923,6 +2962,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
         />
         <UnknownPackWarningModal ref="unknownPackWarningModal" />
         <div
+            v-if="!lightweight"
             class="app-grid-navbar bg-surface-bar flex flex-col p-[0.5rem] pt-0 gap-[0.5rem] w-[--left-bar-width] overflow-hidden"
         >
             <NavRail class="max-h-[70vh] shrink-0 overflow-y-auto overflow-x-hidden">
@@ -2993,6 +3033,25 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                     :is-primary="(r) => r.path.startsWith('/cloud-map')"
                 >
                     <GlobeIcon />
+                </NavButton>
+                <NavButton
+                    v-if="!isMutmc"
+                    v-tooltip.right="voiceLobbyLabel"
+                    :aria-label="voiceLobbyLabel"
+                    data-onboarding-id="nav-voice-lobby"
+                    to="/voice-lobby"
+                    class="relative"
+                >
+                    <VoiceMicrophoneIcon
+                        class="size-6"
+                        :muted="voiceStatus === 'muted'"
+                        :class="{ 'text-[var(--color-red-500)]': voiceStatus === 'muted' }"
+                    />
+                    <span
+                        v-if="voiceStatus === 'connected'"
+                        aria-hidden="true"
+                        class="absolute right-1 top-1 size-2 rounded-full bg-[var(--color-green-500)] ring-2 ring-surface-2"
+                    />
                 </NavButton>
                 <NavButton
                     v-if="navVisible('activities')"
@@ -3085,6 +3144,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
             </NavButton>
         </div>
         <div
+            v-if="!lightweight"
             data-tauri-drag-region
             class="app-grid-statusbar bg-surface-bar h-[--top-bar-height] flex"
         >
@@ -3175,7 +3235,21 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                 {{ formatMessage(messages.authUnreachableBody) }}
             </Admonition>
             <div class="page-transition-grid grid min-h-full">
-                <RouterView v-slot="{ Component, route: pageRoute }">
+                <div
+                    v-if="voiceRoute && ysumcAccount"
+                    v-show="!lightweight && route.name === 'VoiceLobby'"
+                    :key="ysumcAccount.account_id"
+                    class="page-transition-layer"
+                >
+                    <RouterView
+                        name="voice"
+                        :route="voiceRoute"
+                        :account="ysumcAccount"
+                        @voice-status="voiceStatus = $event"
+                        @close="closeVoiceLobby"
+                    />
+                </div>
+                <RouterView v-if="!unloadPage" v-slot="{ Component, route: pageRoute }">
                     <!--
 						Enter animation is keyed only on the route (see getPageTransitionKey).
 						The layer mounts as soon as the URL changes — not when the async page
@@ -3187,16 +3261,13 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                         appear
                     >
                         <div
+                            v-if="Component"
                             :key="
                                 onSettingsPage ? 'settings-shell' : getPageTransitionKey(pageRoute)
                             "
                             class="page-transition-layer"
                         >
-                            <Suspense
-                                v-if="Component"
-                                @pending="onSuspensePending"
-                                @resolve="onSuspenseResolve"
-                            >
+                            <Suspense @pending="onSuspensePending" @resolve="onSuspenseResolve">
                                 <component :is="Component"></component>
                             </Suspense>
                         </div>
@@ -3222,7 +3293,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                         <h3 class="text-base text-[var(--color-text-default)] font-medium m-0">
                             {{ formatMessage(messages.playingAs) }}
                         </h3>
-                        <suspense>
+                        <suspense v-if="!lightweight">
                             <AccountsCard ref="accounts" />
                         </suspense>
                     </div>

@@ -2,7 +2,7 @@ import './meta'
 
 import type { RouteRecordRaw } from 'vue-router'
 
-import { launcherBrand } from '@/branding'
+import { isMutmc, launcherBrand } from '@/branding'
 
 export const homeRoutes: RouteRecordRaw[] = [
     {
@@ -17,6 +17,16 @@ export const homeRoutes: RouteRecordRaw[] = [
         component: () => import('@/pages/EmbeddedPage.vue'),
         meta: { breadcrumb: [{ name: 'Web page' }] },
     },
+    ...(!isMutmc
+        ? [
+              {
+                  path: '/voice-lobby',
+                  name: 'VoiceLobby',
+                  components: { voice: () => import('@/pages/VoiceLobby.vue') },
+                  meta: { breadcrumb: [{ name: 'Voice lobby' }] },
+              },
+          ]
+        : []),
     ...(launcherBrand.partners
         ? [
               {

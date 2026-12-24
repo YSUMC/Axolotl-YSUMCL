@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind utilities;
+
+@import '@modrinth/assets/styles/variables.scss';
+
+html,
+body {
+    overflow: hidden;
+    background: transparent;
+    user-select: none;
+}

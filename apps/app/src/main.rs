@@ -20,11 +20,15 @@ use tauri_plugin_fs::FsExt;
 use theseus::prelude::*;
 
 mod api;
+mod desktop_lyrics;
 mod error;
 mod lightweight_mode;
 mod mod_translation;
 mod portable;
 mod seed_map;
+mod voice_lobby;
+#[cfg(windows)]
+mod voice_overlay;
 mod window_frame;
 
 #[derive(Serialize)]
@@ -789,6 +793,7 @@ fn main() {
         .plugin({
             let mut window_state_builder =
                 tauri_plugin_window_state::Builder::default()
+                    .with_denylist(&["voice-overlay"])
                     .with_filename("app-window-state.json")
                     // Use *only* POSITION and SIZE state flags, because saving VISIBLE causes the `visible: false` to not take effect
                     .with_state_flags(
@@ -805,13 +810,27 @@ fn main() {
 
             window_state_builder.build()
         })
+        .on_window_event(|window, event| {
+            if window.label() == "main"
+                && matches!(event, tauri::WindowEvent::Destroyed)
+            {
+                let _ = desktop_lyrics::close(window.app_handle());
+                #[cfg(windows)]
+                voice_overlay::clear(window.app_handle());
+            }
+        })
         .setup(|app| {
+            #[cfg(windows)]
+            voice_overlay::init(app.handle());
             lightweight_mode::init(app.handle());
             let app_handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {
                 tokio::time::sleep(std::time::Duration::from_secs(4)).await;
                 if let Some(window) = app_handle.get_window("main")
                     && !window.is_visible().unwrap_or(true)
+                    && !app_handle
+                        .state::<lightweight_mode::LightweightMode>()
+                        .is_active()
                 {
                     let _ = window.show();
                 }
@@ -924,6 +943,12 @@ fn main() {
             is_apt_linux,
             toggle_decorations,
             set_transparent_window_frame,
+            voice_lobby::voice_lobby,
+            desktop_lyrics::desktop_lyrics,
+            #[cfg(windows)]
+            voice_overlay::voice_overlay,
+            #[cfg(windows)]
+            voice_overlay::voice_overlay_subscribe,
             show_window,
             restart_app,
             exit_app,
@@ -932,6 +957,7 @@ fn main() {
             allow_symlink_target,
             lightweight_mode::lightweight_mode_frontend_ready,
             lightweight_mode::lightweight_mode_set_route,
+            lightweight_mode::lightweight_mode_keep_main,
             lightweight_mode::lightweight_mode_enter,
         ]);
 

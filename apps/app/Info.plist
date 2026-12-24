@@ -17,7 +17,7 @@
 		<key>NSCameraUsageDescription</key>
 		<string>A Minecraft mod wants to access your camera.</string>
 		<key>NSMicrophoneUsageDescription</key>
-		<string>A Minecraft mod wants to access your microphone.</string>
+		<string>Voice chat and Minecraft voice mods use your microphone when you choose to speak.</string>
 		<key>NSAppTransportSecurity</key>
 		<dict>
 			<key>NSExceptionDomains</key>

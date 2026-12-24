@@ -248,6 +248,150 @@
     "app.navigation.partners": {
         "message": "友社"
     },
+    "app.navigation.voice-lobby": {
+        "message": "语音大厅"
+    },
+    "ysumc.voice-lobby.lyrics.web": {
+        "message": "网页"
+    },
+    "ysumc.voice-lobby.lyrics.desktop": {
+        "message": "桌面"
+    },
+    "ysumc.voice-lobby.lyrics.settings": {
+        "message": "歌词设置"
+    },
+    "ysumc.voice-lobby.lyrics.lock": {
+        "message": "锁定并穿透鼠标"
+    },
+    "ysumc.voice-lobby.lyrics.close": {
+        "message": "关闭悬浮歌词"
+    },
+    "ysumc.voice-lobby.lyrics.bigger": {
+        "message": "放大字号"
+    },
+    "ysumc.voice-lobby.lyrics.smaller": {
+        "message": "缩小字号"
+    },
+    "ysumc.voice-lobby.lyrics.font": {
+        "message": "字体"
+    },
+    "ysumc.voice-lobby.lyrics.sans": {
+        "message": "黑体"
+    },
+    "ysumc.voice-lobby.lyrics.serif": {
+        "message": "宋体"
+    },
+    "ysumc.voice-lobby.lyrics.rounded": {
+        "message": "圆体"
+    },
+    "ysumc.voice-lobby.lyrics.color": {
+        "message": "颜色"
+    },
+    "ysumc.voice-lobby.lyrics.opacity": {
+        "message": "不透明度"
+    },
+    "ysumc.voice-lobby.lyrics.blur": {
+        "message": "背景模糊"
+    },
+    "ysumc.voice-lobby.lyrics.off": {
+        "message": "关"
+    },
+    "ysumc.voice-lobby.lyrics.light": {
+        "message": "轻"
+    },
+    "ysumc.voice-lobby.lyrics.strong": {
+        "message": "强"
+    },
+    "ysumc.voice-lobby.lyrics.shadow": {
+        "message": "文字阴影"
+    },
+    "ysumc.voice-lobby.lyrics.stroke": {
+        "message": "描边"
+    },
+    "ysumc.voice-lobby.lyrics.bilingual": {
+        "message": "显示译文"
+    },
+    "ysumc.voice-lobby.lyrics.size": {
+        "message": "字号"
+    },
+    "ysumc.voice-lobby.lyrics.dual": {
+        "message": "双行"
+    },
+    "ysumc.voice-lobby.lyrics.single": {
+        "message": "单行"
+    },
+    "ysumc.voice-lobby.lyrics.drag": {
+        "message": "拖动歌词"
+    },
+    "ysumc.voice-lobby.lyrics.reset": {
+        "message": "恢复默认"
+    },
+    "ysumc.voice-lobby.lyrics.idle": {
+        "message": "等待播放音乐"
+    },
+    "ysumc.voice-lobby.connected": {
+        "message": "语音大厅 · 已连接"
+    },
+    "ysumc.voice-lobby.muted": {
+        "message": "语音大厅 · 已闭麦"
+    },
+    "ysumc.voice-lobby.unknown": {
+        "message": "语音大厅 · 暂时无法获取连接状态"
+    },
+    "ysumc.voice-lobby.background": {
+        "message": "语音大厅正在后台运行"
+    },
+    "ysumc.voice-lobby.keep-alive": {
+        "message": "切换页面不会中断语音通话。"
+    },
+    "ysumc.voice-lobby.overlay": {
+        "message": "全局语音覆盖层"
+    },
+    "ysumc.voice-lobby.overlay.off": {
+        "message": "关闭"
+    },
+    "ysumc.voice-lobby.overlay.channel": {
+        "message": "同频道成员"
+    },
+    "ysumc.voice-lobby.overlay.speakers": {
+        "message": "仅发言者"
+    },
+    "ysumc.voice-lobby.overlay.settings": {
+        "message": "覆盖层设置"
+    },
+    "ysumc.voice-lobby.overlay.hide-self": {
+        "message": "隐藏自己"
+    },
+    "ysumc.voice-lobby.overlay.hide-bot": {
+        "message": "隐藏机器人"
+    },
+    "ysumc.voice-lobby.overlay.position": {
+        "message": "覆盖层位置"
+    },
+    "ysumc.voice-lobby.overlay.position-hint": {
+        "message": "点击、拖动或用方向键调整位置。"
+    },
+    "ysumc.voice-lobby.lightweight.launch-description": {
+        "message": "Minecraft 启动后隐藏启动器，减少内存占用。可通过系统托盘恢复启动器。"
+    },
+    "ysumc.voice-lobby.lightweight.title": {
+        "message": "轻量模式下保持语音连接"
+    },
+    "ysumc.voice-lobby.lightweight.description": {
+        "message": "通话时，语音大厅、已开启的覆盖层和桌面歌词会继续在后台运行，占用更多内存。"
+    },
+    "ysumc.voice-lobby.overlay.hint": {
+        "message": "切换应用后，语音名单仍会显示在主屏幕上。"
+    },
+    "ysumc.voice-lobby.overlay.unavailable": {
+        "message": "覆盖层暂不可用，请刷新语音大厅重试。"
+    },
+    "ysumc.voice-lobby.close": {
+        "message": "关闭大厅"
+    },
+    "ysumc.voice-lobby.unavailable": {
+        "message": "无法打开语音大厅，请重试或在浏览器中打开。"
+    },
     "ysumc.partners.title": {
         "message": "友社推荐实例"
     },
