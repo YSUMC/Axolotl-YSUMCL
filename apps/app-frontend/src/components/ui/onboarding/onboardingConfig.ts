@@ -30,6 +30,24 @@ export type OnboardingStep = {
 }
 
 export const onboardingMessages = defineMessages({
+    clubCustomizeTitle: {
+        id: 'club.onboarding.customize.title',
+        defaultMessage: 'Make this home yours',
+    },
+    clubCustomizeDescription: {
+        id: 'club.onboarding.customize.description',
+        defaultMessage:
+            'Customize home lets you place sections anywhere, resize them with their contents, or add your own links. Use Auto arrange to tidy up. Club activities and maps update from your club administrator.',
+    },
+    resourceShortcutsTitle: {
+        id: 'club.onboarding.resources.title',
+        defaultMessage: 'Keep your resource folders close',
+    },
+    resourceShortcutsDescription: {
+        id: 'club.onboarding.resources.description',
+        defaultMessage:
+            'Use + to add folders for blueprints, models or other files. Open a shortcut to drop in files, then confirm the copy. Browse game directory opens a read-only view.',
+    },
     ysumcWelcomeTitle: { id: 'ysumc.onboarding.welcome.title', defaultMessage: 'Welcome to YSUMC' },
     ysumcWelcomeDescription: {
         id: 'ysumc.onboarding.welcome.description',
@@ -413,7 +431,7 @@ export const onboardingMessages = defineMessages({
     instanceTabsDescription: {
         id: 'app.onboarding.instance-tabs.description',
         defaultMessage:
-            'Use these tabs for content, files, screenshots, worlds, and logs. Filter content by installation platform or ownership. Duplicate resources start collapsed; expand a group to inspect each file or update every updatable copy together. Installations, Mod updates, and version switches use a dependency preview. Review missing or conflicting dependencies before continuing; use + to add optional dependencies. Compatibility exceptions apply only to the selected release and dimension. Restore recorded updates from verified history backups, or open Old files and backups in the content toolbar to search, select, and review manual cleanup. Content download settings control Chinese filenames and preserved local prefixes and suffixes.',
+            'Use these tabs for content, files, screenshots, worlds, and logs. The Create blueprints tab appears when this instance has a schematics folder; import NBT files there to preview and manage them. Filter content by installation platform or ownership. Duplicate resources start collapsed; expand a group to inspect each file or update every updatable copy together. Installations, Mod updates, and version switches use a dependency preview. Review missing or conflicting dependencies before continuing; use + to add optional dependencies. Compatibility exceptions apply only to the selected release and dimension. Restore recorded updates from verified history backups, or open Old files and backups in the content toolbar to search, select, and review manual cleanup. Content download settings control Chinese filenames and preserved local prefixes and suffixes.',
     },
     labTitle: {
         id: 'app.onboarding.lab.title',
@@ -593,6 +611,12 @@ export const onboardingTours: Record<OnboardingMode, OnboardingStep[]> = {
             isMutmc ? mutmcMessages.edition : onboardingMessages.ysumcAccountDescription,
         ),
         inspect(
+            'club-customize',
+            'club-home-customize',
+            onboardingMessages.clubCustomizeTitle,
+            onboardingMessages.clubCustomizeDescription,
+        ),
+        inspect(
             'ysumc-packs',
             'ysumc-official-packs',
             onboardingMessages.ysumcPacksTitle,
@@ -605,6 +629,12 @@ export const onboardingTours: Record<OnboardingMode, OnboardingStep[]> = {
             'instance-actions',
             onboardingMessages.instanceActionsTitle,
             onboardingMessages.instanceActionsDescription,
+        ),
+        inspect(
+            'resource-shortcuts',
+            'resource-shortcuts',
+            onboardingMessages.resourceShortcutsTitle,
+            onboardingMessages.resourceShortcutsDescription,
         ),
         step(
             'instance-tabs',

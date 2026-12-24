@@ -1,4 +1,238 @@
 {
+    "blueprints.official-resources": {"message": "官方模组每次启动都会校验，请从首页更新整合包；资源包、光影包和蓝图可以在实例内自行管理。"},
+    "blueprints.title": {"message": "机械动力蓝图"},
+    "blueprints.import": {"message": "导入蓝图"},
+    "blueprints.refresh": {"message": "刷新"},
+    "blueprints.folder": {"message": "打开文件夹"},
+    "blueprints.search": {"message": "搜索蓝图"},
+    "blueprints.empty": {"message": "这里还没有 NBT 蓝图，导入文件或将文件拖到这里即可添加。"},
+    "blueprints.select": {"message": "选择一个蓝图查看预览。"},
+    "blueprints.loading": {"message": "正在读取蓝图…"},
+    "blueprints.rename": {"message": "重命名"},
+    "blueprints.remove": {"message": "移除"},
+    "blueprints.confirm-remove": {"message": "移除 {name}？文件会保留在游戏目录的 .launcher-blueprint-trash 文件夹中，可手动恢复。"},
+    "blueprints.save": {"message": "保存"},
+    "blueprints.cancel": {"message": "取消"},
+    "blueprints.confirm-import": {"message": "将 {count} 个蓝图文件复制到 schematics 文件夹？已有同名文件会跳过。"},
+    "blueprints.imported": {"message": "已复制 {copied} 个 · 跳过 {skipped} 个 · 失败 {failed} 个"},
+    "blueprints.nbt-only": {"message": "请选择 .nbt 蓝图文件。"},
+    "blueprints.materials": {"message": "方块清单"},
+    "blueprints.count": {"message": "{count} 个方块"},
+    "blueprints.layer": {"message": "显示到第 {layer} 层"},
+    "blueprints.reset": {"message": "重置视角"},
+    "blueprints.controls": {"message": "拖动旋转 · 滚轮缩放 · 右键拖动平移"},
+    "blueprints.simplified": {"message": "此处为方块结构示意，模组特殊外形和动画以游戏内为准。清单含流体和多方块部件，不等同于合成所需物品。"},
+    "blueprints.large": {"message": "蓝图超过 20 万个方块，暂不显示三维预览；仍可查看方块清单。"},
+    "blueprints.render-failed": {"message": "三维预览暂不可用，仍可查看方块清单。"},
+    "blueprints.truncated": {"message": "目录内容较多，部分文件未显示。"},
+    "club.home.arrange": { "message": "自动排列" },
+    "club.home.front": { "message": "置于顶层" },
+    "club.home.back": { "message": "置于底层" },
+    "club.home.selected-widget": { "message": "当前模块" },
+    "club.home.width-pixels": { "message": "宽度（像素）" },
+    "club.home.height-pixels": { "message": "高度（像素）" },
+    "club.home.auto-height": { "message": "自动高度" },
+    "club.home.resize-width": { "message": "调整宽度（拖动或使用方向键）" },
+    "club.home.resize-height": { "message": "调整高度（拖动或使用方向键）" },
+    "club.home.resize-both": { "message": "调整宽高（拖动或使用方向键）" },
+    "club.home.resize-hint": { "message": "拖动标题可自由摆放；拖动边缘或输入尺寸调整大小，内容会随模块等比例缩小。松手保存，Esc 取消；“自动排列”可整理布局。" },
+    "club.onboarding.resources.description": { "message": "点击 + 添加蓝图、模型等目录。打开快捷入口后可拖入文件，确认后复制；“浏览游戏目录”提供只读查看。" },
+    "club.onboarding.customize.title": { "message": "按自己的习惯摆放首页" },
+    "club.onboarding.resources.title": { "message": "常用资源目录，随时打开" },
+    "club.onboarding.customize.description": { "message": "点击“自定义首页”，可自由摆放模块，调整大小时内容也会随之缩小，也能添加自己的链接。布局乱了可点击“自动排列”。社团活动和地图由管理员更新。" },
+    "club.home.customize": {
+        "message": "自定义首页"
+    },
+    "club.home.done": {
+        "message": "完成"
+    },
+    "club.home.reset": {
+        "message": "恢复默认布局"
+    },
+    "club.home.welcome": {
+        "message": "欢迎"
+    },
+    "club.home.account": {
+        "message": "账号"
+    },
+    "club.home.catalog": {
+        "message": "服务器和整合包"
+    },
+    "club.activities.title": {
+        "message": "社团活动"
+    },
+    "club.maps.title": {
+        "message": "在线地图"
+    },
+    "club.web.title": {
+        "message": "网页"
+    },
+    "club.home.links": {
+        "message": "我的链接"
+    },
+    "club.home.add-link": {
+        "message": "添加链接"
+    },
+    "club.field.title": {
+        "message": "名称"
+    },
+    "club.field.url": {
+        "message": "HTTPS 网址"
+    },
+    "club.field.invalid-url": {
+        "message": "请填写名称和有效的 HTTPS 网址。"
+    },
+    "club.action.save": {
+        "message": "保存"
+    },
+    "club.action.cancel": {
+        "message": "取消"
+    },
+    "club.action.remove": {
+        "message": "移除"
+    },
+    "club.home.move-before": {
+        "message": "向前移动"
+    },
+    "club.home.move-after": {
+        "message": "向后移动"
+    },
+    "club.home.drag": {
+        "message": "拖动调整位置"
+    },
+    "club.home.full-width": {
+        "message": "占满一行"
+    },
+    "club.home.half-width": {
+        "message": "半行宽度"
+    },
+    "club.home.save-failed": {
+        "message": "未能保存修改，请清理本地存储空间后重试。"
+    },
+    "club.action.refresh": {
+        "message": "刷新"
+    },
+    "club.action.browser": {
+        "message": "在浏览器打开"
+    },
+    "club.embed.hint": {
+        "message": "如果网站不允许内嵌，请在浏览器中打开。"
+    },
+    "club.maps.empty": {
+        "message": "暂未发布在线地图。"
+    },
+    "club.embed.unavailable": {
+        "message": "该页面已停止提供。"
+    },
+    "club.refresh-failed": {
+        "message": "刷新失败，请稍后重试。"
+    },
+    "club.action.details": {
+        "message": "查看详情"
+    },
+    "club.activities.announcements": {
+        "message": "公告中心"
+    },
+    "club.activities.all": {
+        "message": "全部"
+    },
+    "club.activities.event": {
+        "message": "活动"
+    },
+    "club.activities.checkin": {
+        "message": "线下打卡"
+    },
+    "club.activities.announcement": {
+        "message": "公告"
+    },
+    "club.activities.upcoming": {
+        "message": "即将开始"
+    },
+    "club.activities.ongoing": {
+        "message": "进行中"
+    },
+    "club.activities.past": {
+        "message": "已结束"
+    },
+    "club.activities.notice": {
+        "message": "通知"
+    },
+    "club.activities.empty": {
+        "message": "暂未发布活动。"
+    },
+    "club.loading": {
+        "message": "加载中…"
+    },
+    "club.paths.directory": {
+        "message": "目录"
+    },
+    "club.paths.add": {
+        "message": "添加目录快捷入口"
+    },
+    "club.paths.edit": {
+        "message": "编辑目录快捷入口"
+    },
+    "club.paths.all": {
+        "message": "浏览游戏目录"
+    },
+    "club.paths.relative": {
+        "message": "相对于游戏目录的路径"
+    },
+    "club.paths.example": {
+        "message": "例如 schematics 或 saves/我的存档/schematics"
+    },
+    "club.paths.choose": {
+        "message": "选择目录"
+    },
+    "club.paths.invalid": {
+        "message": "请选择游戏目录内的文件夹，或填写不含 .. 的相对路径。"
+    },
+    "club.paths.readonly": {
+        "message": "只读浏览"
+    },
+    "club.paths.parent": {
+        "message": "上级目录"
+    },
+    "club.paths.empty": {
+        "message": "此目录为空或尚未创建。"
+    },
+    "club.paths.import": {
+        "message": "导入文件"
+    },
+    "club.paths.import-hint": {
+        "message": "将文件拖到这里，复制到当前目录；已有同名文件会跳过。"
+    },
+    "club.paths.confirm": {
+        "message": "将 {count} 个文件复制到 {path}？"
+    },
+    "club.paths.result": {
+        "message": "已复制 {copied} 个，跳过 {skipped} 个，失败 {failed} 个。"
+    },
+    "club.paths.size": {
+        "message": "大小"
+    },
+    "club.paths.search": {
+        "message": "查找文件或文件夹"
+    },
+    "club.paths.unavailable": {
+        "message": "此文件无法在这里预览，可在文件管理器中查看。"
+    },
+    "club.paths.reveal": {
+        "message": "在文件管理器中显示"
+    },
+    "club.paths.open": {
+        "message": "打开目录快捷入口"
+    },
+    "club.paths.too-many": {
+        "message": "每次最多导入 256 个文件。"
+    },
+    "club.paths.truncated": {
+        "message": "此目录超过 10000 项，请使用文件管理器查看全部文件。"
+    },
+    "app.instance-tag.permanent": { "message": "常驻" },
+    "app.instance-tag.event": { "message": "活动" },
+    "app.instance-tag.minigame": { "message": "小游戏" },
+    "app.instance-tag.modded": { "message": "模组" },
     "app.close-launcher.product-title": {
         "message": "选择如何关闭 {productName}"
     },
@@ -13,6 +247,150 @@
     },
     "app.navigation.partners": {
         "message": "友社"
+    },
+    "app.navigation.voice-lobby": {
+        "message": "语音大厅"
+    },
+    "ysumc.voice-lobby.lyrics.web": {
+        "message": "网页"
+    },
+    "ysumc.voice-lobby.lyrics.desktop": {
+        "message": "桌面"
+    },
+    "ysumc.voice-lobby.lyrics.settings": {
+        "message": "歌词设置"
+    },
+    "ysumc.voice-lobby.lyrics.lock": {
+        "message": "锁定并穿透鼠标"
+    },
+    "ysumc.voice-lobby.lyrics.close": {
+        "message": "关闭悬浮歌词"
+    },
+    "ysumc.voice-lobby.lyrics.bigger": {
+        "message": "放大字号"
+    },
+    "ysumc.voice-lobby.lyrics.smaller": {
+        "message": "缩小字号"
+    },
+    "ysumc.voice-lobby.lyrics.font": {
+        "message": "字体"
+    },
+    "ysumc.voice-lobby.lyrics.sans": {
+        "message": "黑体"
+    },
+    "ysumc.voice-lobby.lyrics.serif": {
+        "message": "宋体"
+    },
+    "ysumc.voice-lobby.lyrics.rounded": {
+        "message": "圆体"
+    },
+    "ysumc.voice-lobby.lyrics.color": {
+        "message": "颜色"
+    },
+    "ysumc.voice-lobby.lyrics.opacity": {
+        "message": "不透明度"
+    },
+    "ysumc.voice-lobby.lyrics.blur": {
+        "message": "背景模糊"
+    },
+    "ysumc.voice-lobby.lyrics.off": {
+        "message": "关"
+    },
+    "ysumc.voice-lobby.lyrics.light": {
+        "message": "轻"
+    },
+    "ysumc.voice-lobby.lyrics.strong": {
+        "message": "强"
+    },
+    "ysumc.voice-lobby.lyrics.shadow": {
+        "message": "文字阴影"
+    },
+    "ysumc.voice-lobby.lyrics.stroke": {
+        "message": "描边"
+    },
+    "ysumc.voice-lobby.lyrics.bilingual": {
+        "message": "显示译文"
+    },
+    "ysumc.voice-lobby.lyrics.size": {
+        "message": "字号"
+    },
+    "ysumc.voice-lobby.lyrics.dual": {
+        "message": "双行"
+    },
+    "ysumc.voice-lobby.lyrics.single": {
+        "message": "单行"
+    },
+    "ysumc.voice-lobby.lyrics.drag": {
+        "message": "拖动歌词"
+    },
+    "ysumc.voice-lobby.lyrics.reset": {
+        "message": "恢复默认"
+    },
+    "ysumc.voice-lobby.lyrics.idle": {
+        "message": "等待播放音乐"
+    },
+    "ysumc.voice-lobby.connected": {
+        "message": "语音大厅 · 已连接"
+    },
+    "ysumc.voice-lobby.muted": {
+        "message": "语音大厅 · 已闭麦"
+    },
+    "ysumc.voice-lobby.unknown": {
+        "message": "语音大厅 · 暂时无法获取连接状态"
+    },
+    "ysumc.voice-lobby.background": {
+        "message": "语音大厅正在后台运行"
+    },
+    "ysumc.voice-lobby.keep-alive": {
+        "message": "切换页面不会中断语音通话。"
+    },
+    "ysumc.voice-lobby.overlay": {
+        "message": "全局语音覆盖层"
+    },
+    "ysumc.voice-lobby.overlay.off": {
+        "message": "关闭"
+    },
+    "ysumc.voice-lobby.overlay.channel": {
+        "message": "同频道成员"
+    },
+    "ysumc.voice-lobby.overlay.speakers": {
+        "message": "仅发言者"
+    },
+    "ysumc.voice-lobby.overlay.settings": {
+        "message": "覆盖层设置"
+    },
+    "ysumc.voice-lobby.overlay.hide-self": {
+        "message": "隐藏自己"
+    },
+    "ysumc.voice-lobby.overlay.hide-bot": {
+        "message": "隐藏机器人"
+    },
+    "ysumc.voice-lobby.overlay.position": {
+        "message": "覆盖层位置"
+    },
+    "ysumc.voice-lobby.overlay.position-hint": {
+        "message": "点击、拖动或用方向键调整位置。"
+    },
+    "ysumc.voice-lobby.lightweight.launch-description": {
+        "message": "Minecraft 启动后隐藏启动器，减少内存占用。可通过系统托盘恢复启动器。"
+    },
+    "ysumc.voice-lobby.lightweight.title": {
+        "message": "轻量模式下保持语音连接"
+    },
+    "ysumc.voice-lobby.lightweight.description": {
+        "message": "通话时，语音大厅、已开启的覆盖层和桌面歌词会继续在后台运行，占用更多内存。"
+    },
+    "ysumc.voice-lobby.overlay.hint": {
+        "message": "切换应用后，语音名单仍会显示在主屏幕上。"
+    },
+    "ysumc.voice-lobby.overlay.unavailable": {
+        "message": "覆盖层暂不可用，请刷新语音大厅重试。"
+    },
+    "ysumc.voice-lobby.close": {
+        "message": "关闭大厅"
+    },
+    "ysumc.voice-lobby.unavailable": {
+        "message": "无法打开语音大厅，请重试或在浏览器中打开。"
     },
     "ysumc.partners.title": {
         "message": "友社推荐实例"
@@ -6819,7 +7197,7 @@
         "message": "主操作台"
     },
     "app.onboarding.instance-tabs.description": {
-        "message": "在这些标签页管理内容、文件、截图、存档和日志。内容可按安装平台或归属筛选。重复资源默认折叠；展开可查看每个实际文件，组级更新会处理全部可更新副本。安装、Mod 更新和版本切换都会显示依赖预览。继续前请检查缺失或冲突的依赖，使用 + 添加可选依赖。兼容例外仅适用于所选发布和维度。可从已核验的历史备份恢复更新，也可从内容工具栏打开“旧文件与备份”，搜索、选择并预览手动清理。内容下载设置可控制中文命名和本地前后缀保留。"
+        "message": "实例中存在 schematics 文件夹时，会显示“机械动力蓝图”页签，可导入、预览和管理 NBT 蓝图。在这些标签页管理内容、文件、截图、存档和日志。内容可按安装平台或归属筛选。重复资源默认折叠；展开可查看每个实际文件，组级更新会处理全部可更新副本。安装、Mod 更新和版本切换都会显示依赖预览。继续前请检查缺失或冲突的依赖，使用 + 添加可选依赖。兼容例外仅适用于所选发布和维度。可从已核验的历史备份恢复更新，也可从内容工具栏打开“旧文件与备份”，搜索、选择并预览手动清理。内容下载设置可控制中文命名和本地前后缀保留。"
     },
     "app.onboarding.instance-tabs.title": {
         "message": "剩下的工作台"

@@ -260,7 +260,24 @@ pub async fn apply_content_update_plan(
                 "The content update plan has expired".to_string(),
             )
         })?;
-    crate::managed::ensure_content_editable(&plan.instance_id).await?;
+    if plan.scope == ContentUpdateScope::Pack {
+        crate::managed::ensure_content_editable(&plan.instance_id).await?;
+    } else {
+        for action in &plan.actions {
+            crate::managed::ensure_content_id_editable(
+                &plan.instance_id,
+                &action.content_id,
+            )
+            .await?;
+        }
+        for resolution in &resolutions {
+            crate::managed::ensure_content_id_editable(
+                &plan.instance_id,
+                &resolution.content_id,
+            )
+            .await?;
+        }
+    }
     let state = State::get().await?;
     let current_revision = crate::state::instances::adapters::sqlite::content_rows::get_applied_content_set(
 		&plan.instance_id,

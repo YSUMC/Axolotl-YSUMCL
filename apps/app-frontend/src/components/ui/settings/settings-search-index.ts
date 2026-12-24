@@ -7,6 +7,7 @@ import {
 
 export interface SettingsSearchEntry {
     id: string
+    ysumcOnly?: boolean
     categoryId: SettingsCategoryId
     targetId?: string
     label: MessageDescriptor
@@ -366,6 +367,17 @@ export const settingsSearchEntries: SettingsSearchEntry[] = [
             'app.appearance-settings.lightweight-mode.title',
             'Enter lightweight mode after launching a game',
         ),
+    },
+    {
+        id: 'launch-keep-voice',
+        ysumcOnly: true,
+        categoryId: 'launch-defaults',
+        targetId: 'settings-target-launch-keep-voice',
+        label: message(
+            'ysumc.voice-lobby.lightweight.title',
+            'Stay connected to voice chat in lightweight mode',
+        ),
+        keywords: [message('app.navigation.voice-lobby', 'Voice lobby')],
     },
     {
         id: 'appearance-show-play-time',

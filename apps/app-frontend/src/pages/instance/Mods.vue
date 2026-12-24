@@ -198,9 +198,12 @@
             role="status"
             class="border-0 border-l-4 border-solid border-brand bg-surface-2 p-4"
         >
-            官方整合包的模组由服务器统一管理，每次启动自动校验。请从首页更新整合包；游戏设置可以正常调整。
+            {{ formatMessage(blueprintMessages.officialResources) }}
         </p>
-        <ContentPageLayout :inert="officialPack" @visible-items="handleVisibleItems">
+        <ContentPageLayout @visible-items="handleVisibleItems">
+            <template #type-shortcuts
+                ><ResourceShortcuts :instance-id="instance.id" :official="officialPack"
+            /></template>
             <template #toolbar-actions>
                 <Button
                     v-if="
@@ -337,7 +340,9 @@ import { openUrl } from '@tauri-apps/plugin-opener'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { blueprintMessages } from '@/components/instance/blueprint-messages'
 import DependencyGraphModal from '@/components/instance/dependencies/DependencyGraphModal.vue'
+import ResourceShortcuts from '@/components/instance/ResourceShortcuts.vue'
 import ExportModal from '@/components/ui/ExportModal.vue'
 import ContentToggleDependenciesModal from '@/components/ui/modal/ContentToggleDependenciesModal.vue'
 import ResourceBackupsModal from '@/components/ui/ResourceBackupsModal.vue'
@@ -390,6 +395,7 @@ import {
     refreshInstanceContentUpdates,
 } from '@/helpers/instance-content'
 import { isManagedInstance, refreshManagedInstanceIds } from '@/helpers/managed'
+import { applyOfficialContentCapabilities, isPersonalContent } from '@/helpers/official-content'
 import { postUpgradeWarningForContent } from '@/helpers/post-upgrade-notice'
 import {
     confirmedContentGroupKey,
@@ -1012,15 +1018,19 @@ const mergedProjects = computed<ContentItem[]>(() => {
     const placeholders = pending.filter(
         (item) => !isWorldSaveContentItem(item) && !realProjectIds.has(item.project?.id),
     )
-    return [...displayProjects, ...placeholders, ...worldDatapackItems.value]
+    return [...displayProjects, ...placeholders, ...worldDatapackItems.value].map((item) =>
+        applyOfficialContentCapabilities(item, officialPack.value),
+    )
 })
 
-const displayedLinkedModpackContentItems = computed(() => [
-    ...linkedModpackContentItems.value.map((item) =>
-        hasGlobalContentChange(item) ? { ...item, installing: true } : item,
-    ),
-    ...manualPendingItems.value,
-])
+const displayedLinkedModpackContentItems = computed(() =>
+    [
+        ...linkedModpackContentItems.value.map((item) =>
+            hasGlobalContentChange(item) ? { ...item, installing: true } : item,
+        ),
+        ...manualPendingItems.value,
+    ].map((item) => applyOfficialContentCapabilities(item, officialPack.value)),
+)
 
 function duplicateModKey(item: ContentItem): string | null {
     return confirmedContentGroupKey(item)
@@ -1411,6 +1421,7 @@ function hasContentOperation(item: ContentItem) {
 
 function canUpdateProject(item: ContentItem) {
     return (
+        (!officialPack.value || isPersonalContent(item)) &&
         (item.resourceUpdate != null || item.update != null) &&
         (item.instanceCapabilities?.canUpdate ?? true)
     )
@@ -3317,7 +3328,9 @@ provideContentManager({
                       : null,
             toggleDisabled: item.instanceCapabilities?.canToggle === false,
             hideSwitchVersion:
-                (isPackLocked.value && item.instanceOwnershipKind === 'pack_managed') ||
+                (isPackLocked.value &&
+                    item.instanceOwnershipKind === 'pack_managed' &&
+                    !(officialPack.value && isPersonalContent(item))) ||
                 item.instanceCapabilities?.canChangeVersion === false,
             pendingManualDownload: item.pendingManualDownload,
             installing: item.installing,

@@ -97,12 +97,17 @@ import {
     PencilIcon,
     ServerIcon,
     SettingsIcon,
+    UsersIcon,
 } from '@modrinth/assets'
 import { Avatar, commonMessages, defineMessages, useVIntl } from '@modrinth/ui'
 import { type Component, computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { clubMessages } from '@/components/club/messages'
+import { blueprintMessages } from '@/components/instance/blueprint-messages'
+import VoiceMicrophoneIcon from '@/components/ui/VoiceMicrophoneIcon.vue'
 import { resolveBreadcrumbLabel } from '@/helpers/breadcrumb-label'
+import { voiceLobbyMessages } from '@/helpers/voice-lobby'
 import { useBreadcrumbs } from '@/store/breadcrumbs'
 
 interface Breadcrumb {
@@ -153,8 +158,12 @@ const messages = defineMessages({
 })
 
 const staticLabels = {
+    'Online maps': clubMessages.maps,
+    'Club activities': clubMessages.activities,
+    'Web page': clubMessages.web,
     Home: messages.home,
     Partners: messages.partners,
+    'Voice lobby': voiceLobbyMessages.title,
     Worlds: messages.worlds,
     'Discover content': messages.discoverContent,
     'Skin selector': messages.skinSelector,
@@ -169,6 +178,7 @@ const staticLabels = {
     'Mod translation': messages.modTranslation,
     'Skin editor': messages.skinEditor,
     Content: messages.content,
+    'Create blueprints': blueprintMessages.title,
     Files: messages.files,
     Studio: messages.studio,
     Logs: messages.logs,
@@ -178,8 +188,11 @@ const staticLabels = {
 }
 
 const staticIcons: Record<string, Component> = {
+    'Online maps': GlobeIcon,
+    'Club activities': UsersIcon,
     Home: HomeIcon,
     Partners: GlobeIcon,
+    'Voice lobby': VoiceMicrophoneIcon,
     Worlds: GlobeIcon,
     'Discover content': CompassIcon,
     'Skin selector': ChangeSkinIcon,
@@ -194,6 +207,7 @@ const staticIcons: Record<string, Component> = {
     'Mod translation': CodeIcon,
     'Skin editor': PencilIcon,
     Content: PackageIcon,
+    'Create blueprints': PackageIcon,
     Files: FolderIcon,
     Studio: CodeIcon,
     Logs: FileTextIcon,

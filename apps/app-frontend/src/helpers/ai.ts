@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { ref } from 'vue'
+
 import { AxolotlBrandConfig } from '@/config'
 
 export type AIProtocol =

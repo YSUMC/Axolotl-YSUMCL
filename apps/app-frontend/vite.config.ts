@@ -110,7 +110,7 @@ export default defineConfig(({ command }) => ({
         blockbenchSkinDevAssets(),
         // Vue DevTools injects transform/runtime work; keep it for `vite`/`tauri
         // dev` only so production `vite build` stays lean.
-        ...(command === 'serve' ? [vueDevTools()] : []),
+        ...(command === 'serve' ? [vueDevTools({ appendTo: '/src/main.js' })] : []),
         vue(),
         svgLoader({
             svgoConfig: {
@@ -170,6 +170,11 @@ export default defineConfig(({ command }) => ({
     envPrefix: ['VITE_', 'TAURI_', 'MODRINTH_'],
     build: {
         rolldownOptions: {
+            input: {
+                main: resolve(projectRootDir, 'index.html'),
+                lyrics: resolve(projectRootDir, 'lyrics.html'),
+                voiceOverlay: resolve(projectRootDir, 'voice-overlay.html'),
+            },
             onwarn(warning, defaultHandler) {
                 if (warning.code === 'INEFFECTIVE_DYNAMIC_IMPORT') return
                 defaultHandler(warning)

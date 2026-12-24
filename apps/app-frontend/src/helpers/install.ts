@@ -25,7 +25,13 @@ export interface PackLocationUrl {
     url: string
     sha1: string
     size: number
-    display: { name: string; gameVersion: string; loader: string | null; loaderVersion: string | null; iconUrl: string | null }
+    display: {
+        name: string
+        gameVersion: string
+        loader: string | null
+        loaderVersion: string | null
+        iconUrl: string | null
+    }
 }
 
 export type CreatePackLocation = PackLocationVersionId | PackLocationFile | PackLocationUrl
