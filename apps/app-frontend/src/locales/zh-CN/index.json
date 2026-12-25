@@ -1,45 +1,127 @@
 {
-    "blueprints.official-resources": {"message": "官方模组每次启动都会校验，请从首页更新整合包；资源包、光影包和蓝图可以在实例内自行管理。"},
-    "blueprints.title": {"message": "机械动力蓝图"},
-    "blueprints.import": {"message": "导入蓝图"},
-    "blueprints.refresh": {"message": "刷新"},
-    "blueprints.folder": {"message": "打开文件夹"},
-    "blueprints.search": {"message": "搜索蓝图"},
-    "blueprints.empty": {"message": "这里还没有 NBT 蓝图，导入文件或将文件拖到这里即可添加。"},
-    "blueprints.select": {"message": "选择一个蓝图查看预览。"},
-    "blueprints.loading": {"message": "正在读取蓝图…"},
-    "blueprints.rename": {"message": "重命名"},
-    "blueprints.remove": {"message": "移除"},
-    "blueprints.confirm-remove": {"message": "移除 {name}？文件会保留在游戏目录的 .launcher-blueprint-trash 文件夹中，可手动恢复。"},
-    "blueprints.save": {"message": "保存"},
-    "blueprints.cancel": {"message": "取消"},
-    "blueprints.confirm-import": {"message": "将 {count} 个蓝图文件复制到 schematics 文件夹？已有同名文件会跳过。"},
-    "blueprints.imported": {"message": "已复制 {copied} 个 · 跳过 {skipped} 个 · 失败 {failed} 个"},
-    "blueprints.nbt-only": {"message": "请选择 .nbt 蓝图文件。"},
-    "blueprints.materials": {"message": "方块清单"},
-    "blueprints.count": {"message": "{count} 个方块"},
-    "blueprints.layer": {"message": "显示到第 {layer} 层"},
-    "blueprints.reset": {"message": "重置视角"},
-    "blueprints.controls": {"message": "拖动旋转 · 滚轮缩放 · 右键拖动平移"},
-    "blueprints.simplified": {"message": "此处为方块结构示意，模组特殊外形和动画以游戏内为准。清单含流体和多方块部件，不等同于合成所需物品。"},
-    "blueprints.large": {"message": "蓝图超过 20 万个方块，暂不显示三维预览；仍可查看方块清单。"},
-    "blueprints.render-failed": {"message": "三维预览暂不可用，仍可查看方块清单。"},
-    "blueprints.truncated": {"message": "目录内容较多，部分文件未显示。"},
-    "club.home.arrange": { "message": "自动排列" },
-    "club.home.front": { "message": "置于顶层" },
-    "club.home.back": { "message": "置于底层" },
-    "club.home.selected-widget": { "message": "当前模块" },
-    "club.home.width-pixels": { "message": "宽度（像素）" },
-    "club.home.height-pixels": { "message": "高度（像素）" },
-    "club.home.auto-height": { "message": "自动高度" },
-    "club.home.resize-width": { "message": "调整宽度（拖动或使用方向键）" },
-    "club.home.resize-height": { "message": "调整高度（拖动或使用方向键）" },
-    "club.home.resize-both": { "message": "调整宽高（拖动或使用方向键）" },
-    "club.home.resize-hint": { "message": "拖动标题可自由摆放；拖动边缘或输入尺寸调整大小，内容会随模块等比例缩小。松手保存，Esc 取消；“自动排列”可整理布局。" },
-    "club.onboarding.resources.description": { "message": "点击 + 添加蓝图、模型等目录。打开快捷入口后可拖入文件，确认后复制；“浏览游戏目录”提供只读查看。" },
-    "club.onboarding.customize.title": { "message": "按自己的习惯摆放首页" },
-    "club.onboarding.resources.title": { "message": "常用资源目录，随时打开" },
-    "club.onboarding.customize.description": { "message": "点击“自定义首页”，可自由摆放模块，调整大小时内容也会随之缩小，也能添加自己的链接。布局乱了可点击“自动排列”。社团活动和地图由管理员更新。" },
+    "blueprints.official-resources": {
+        "message": "官方模组每次启动都会校验，请从首页更新整合包；资源包、光影包和蓝图可以在实例内自行管理。"
+    },
+    "blueprints.title": {
+        "message": "机械动力蓝图"
+    },
+    "blueprints.import": {
+        "message": "导入蓝图"
+    },
+    "blueprints.refresh": {
+        "message": "刷新"
+    },
+    "blueprints.folder": {
+        "message": "打开文件夹"
+    },
+    "blueprints.search": {
+        "message": "搜索蓝图"
+    },
+    "blueprints.empty": {
+        "message": "这里还没有 NBT 蓝图，导入文件或将文件拖到这里即可添加。"
+    },
+    "blueprints.select": {
+        "message": "选择一个蓝图查看预览。"
+    },
+    "blueprints.loading": {
+        "message": "正在读取蓝图…"
+    },
+    "blueprints.rename": {
+        "message": "重命名"
+    },
+    "blueprints.remove": {
+        "message": "移除"
+    },
+    "blueprints.confirm-remove": {
+        "message": "移除 {name}？文件会保留在游戏目录的 .launcher-blueprint-trash 文件夹中，可手动恢复。"
+    },
+    "blueprints.save": {
+        "message": "保存"
+    },
+    "blueprints.cancel": {
+        "message": "取消"
+    },
+    "blueprints.confirm-import": {
+        "message": "将 {count} 个蓝图文件复制到 schematics 文件夹？已有同名文件会跳过。"
+    },
+    "blueprints.imported": {
+        "message": "已复制 {copied} 个 · 跳过 {skipped} 个 · 失败 {failed} 个"
+    },
+    "blueprints.nbt-only": {
+        "message": "请选择 .nbt 蓝图文件。"
+    },
+    "blueprints.materials": {
+        "message": "方块清单"
+    },
+    "blueprints.count": {
+        "message": "{count} 个方块"
+    },
+    "blueprints.layer": {
+        "message": "显示到第 {layer} 层"
+    },
+    "blueprints.reset": {
+        "message": "重置视角"
+    },
+    "blueprints.controls": {
+        "message": "拖动旋转 · 滚轮缩放 · 右键拖动平移"
+    },
+    "blueprints.simplified": {
+        "message": "此处为方块结构示意，模组特殊外形和动画以游戏内为准。清单含流体和多方块部件，不等同于合成所需物品。"
+    },
+    "blueprints.large": {
+        "message": "蓝图超过 20 万个方块，暂不显示三维预览；仍可查看方块清单。"
+    },
+    "blueprints.render-failed": {
+        "message": "三维预览暂不可用，仍可查看方块清单。"
+    },
+    "blueprints.truncated": {
+        "message": "目录内容较多，部分文件未显示。"
+    },
+    "club.home.arrange": {
+        "message": "自动排列"
+    },
+    "club.home.front": {
+        "message": "置于顶层"
+    },
+    "club.home.back": {
+        "message": "置于底层"
+    },
+    "club.home.selected-widget": {
+        "message": "当前模块"
+    },
+    "club.home.width-pixels": {
+        "message": "宽度（像素）"
+    },
+    "club.home.height-pixels": {
+        "message": "高度（像素）"
+    },
+    "club.home.auto-height": {
+        "message": "自动高度"
+    },
+    "club.home.resize-width": {
+        "message": "调整宽度（拖动或使用方向键）"
+    },
+    "club.home.resize-height": {
+        "message": "调整高度（拖动或使用方向键）"
+    },
+    "club.home.resize-both": {
+        "message": "调整宽高（拖动或使用方向键）"
+    },
+    "club.home.resize-hint": {
+        "message": "拖动标题可自由摆放；拖动边缘或输入尺寸调整大小，内容会随模块等比例缩小。松手保存，Esc 取消；“自动排列”可整理布局。"
+    },
+    "club.onboarding.resources.description": {
+        "message": "点击 + 添加蓝图、模型等目录。打开快捷入口后可拖入文件，确认后复制；“浏览游戏目录”提供只读查看。"
+    },
+    "club.onboarding.customize.title": {
+        "message": "按自己的习惯摆放首页"
+    },
+    "club.onboarding.resources.title": {
+        "message": "常用资源目录，随时打开"
+    },
+    "club.onboarding.customize.description": {
+        "message": "点击“自定义首页”，可自由摆放模块，调整大小时内容也会随之缩小，也能添加自己的链接。布局乱了可点击“自动排列”。社团活动和地图由管理员更新。"
+    },
     "club.home.customize": {
         "message": "自定义首页"
     },
@@ -229,10 +311,18 @@
     "club.paths.truncated": {
         "message": "此目录超过 10000 项，请使用文件管理器查看全部文件。"
     },
-    "app.instance-tag.permanent": { "message": "常驻" },
-    "app.instance-tag.event": { "message": "活动" },
-    "app.instance-tag.minigame": { "message": "小游戏" },
-    "app.instance-tag.modded": { "message": "模组" },
+    "app.instance-tag.permanent": {
+        "message": "常驻"
+    },
+    "app.instance-tag.event": {
+        "message": "活动"
+    },
+    "app.instance-tag.minigame": {
+        "message": "小游戏"
+    },
+    "app.instance-tag.modded": {
+        "message": "模组"
+    },
     "app.close-launcher.product-title": {
         "message": "选择如何关闭 {productName}"
     },
@@ -16076,5 +16166,305 @@
     },
     "mutmc.unavailable": {
         "message": "暂时无法连接 MUT 服务，请稍后刷新重试。"
+    },
+    "app.navigation.toybox": {
+        "message": "玩具箱"
+    },
+    "app.toybox.title": {
+        "message": "玩具箱"
+    },
+    "app.toybox.subtitle": {
+        "message": "今日人品、神秘大红按钮与 Minecraft 整活集合。"
+    },
+    "app.toybox.restore-all": {
+        "message": "恢复正常 (Esc)"
+    },
+    "app.toybox.daily-luck.title": {
+        "message": "今日人品"
+    },
+    "app.toybox.daily-luck.roll": {
+        "message": "测测今日人品"
+    },
+    "app.toybox.daily-luck.rolling": {
+        "message": "正在请示美西螈…"
+    },
+    "app.toybox.daily-luck.locked": {
+        "message": "今日已测"
+    },
+    "app.toybox.daily-luck.locked-hint": {
+        "message": "今日人品已锁定，明天零点刷新～想改命？去旁边敲美西螈攒点功德吧！"
+    },
+    "app.toybox.daily-luck.prompt": {
+        "message": "在 0–100 之间随机抽取今天的专属人品与评语。"
+    },
+    "app.toybox.daily-luck.good-for": {
+        "message": "宜"
+    },
+    "app.toybox.daily-luck.avoid-for": {
+        "message": "忌"
+    },
+    "app.toybox.daily-luck.easter-egg": {
+        "message": "特殊彩蛋数字"
+    },
+    "app.toybox.daily-luck.tier.cursed": {
+        "message": "基岩底层"
+    },
+    "app.toybox.daily-luck.tier.unlucky": {
+        "message": "苦力怕磁铁"
+    },
+    "app.toybox.daily-luck.tier.low": {
+        "message": "略微坎坷"
+    },
+    "app.toybox.daily-luck.tier.neutral": {
+        "message": "原版平淡"
+    },
+    "app.toybox.daily-luck.tier.good": {
+        "message": "小有欧气"
+    },
+    "app.toybox.daily-luck.tier.great": {
+        "message": "欧气爆棚"
+    },
+    "app.toybox.daily-luck.tier.blessed": {
+        "message": "天选之子"
+    },
+    "app.toybox.daily-luck.tier.mythic": {
+        "message": "满级蓝螈欧皇"
+    },
+    "app.toybox.red-button.title": {
+        "message": "千万别点"
+    },
+    "app.toybox.red-button.label": {
+        "message": "千万别点"
+    },
+    "app.toybox.red-button.clicks": {
+        "message": "已手贱点击 {count} 次"
+    },
+    "app.toybox.red-button.stop-all": {
+        "message": "立即复原"
+    },
+    "app.toybox.red-button.picker-show": {
+        "message": "指定体验某个整活"
+    },
+    "app.toybox.red-button.picker-hide": {
+        "message": "收起整活列表"
+    },
+    "app.toybox.red-button.runaway-caught": {
+        "message": "厉害！你成功抓住了长腿逃跑的大红按钮！"
+    },
+    "app.toybox.red-button.runaway-stop": {
+        "message": "把它叫回来"
+    },
+    "app.toybox.roulette.title": {
+        "message": "今天玩什么？实例大转盘"
+    },
+    "app.toybox.roulette.subtitle": {
+        "message": "自动读取本地实例，也支持添加自定义选项随机抽签。"
+    },
+    "app.toybox.roulette.spin": {
+        "message": "开始转盘"
+    },
+    "app.toybox.roulette.spinning": {
+        "message": "命运抽取中…"
+    },
+    "app.toybox.roulette.launch": {
+        "message": "就玩它！启动"
+    },
+    "app.toybox.roulette.open": {
+        "message": "打开实例"
+    },
+    "app.toybox.roulette.custom-placeholder": {
+        "message": "添加自定义选项（如：下矿挖钻石 / 写作业）"
+    },
+    "app.toybox.roulette.add": {
+        "message": "添加"
+    },
+    "app.toybox.roulette.empty": {
+        "message": "当前还没有本地实例，在下方添加几个自定义选项即可开转！"
+    },
+    "app.toybox.roulette.winner": {
+        "message": "命运选中"
+    },
+    "app.toybox.roulette.custom-tag": {
+        "message": "自定义"
+    },
+    "app.toybox.roulette.launching": {
+        "message": "正在启动 {name}…"
+    },
+    "app.toybox.wooden-fish.title": {
+        "message": "电子木鱼 / 敲美西螈攒功德"
+    },
+    "app.toybox.wooden-fish.subtitle": {
+        "message": "每敲一下功德 +1，为下次挖矿附魔积攒玄学欧气。"
+    },
+    "app.toybox.wooden-fish.karma": {
+        "message": "累计功德：{count}"
+    },
+    "app.toybox.wooden-fish.auto-on": {
+        "message": "自动敲击：开"
+    },
+    "app.toybox.wooden-fish.auto-off": {
+        "message": "自动敲击"
+    },
+    "app.toybox.wooden-fish.sound-on": {
+        "message": "音效：开"
+    },
+    "app.toybox.wooden-fish.sound-off": {
+        "message": "已静音"
+    },
+    "app.toybox.wooden-fish.tap-hint": {
+        "message": "点击美西螈积攒功德"
+    },
+    "app.toybox.cipher.title": {
+        "message": "附魔台加密器"
+    },
+    "app.toybox.cipher.subtitle": {
+        "message": "中英文与 Minecraft 标准银河字母符文双向无损互转。"
+    },
+    "app.toybox.cipher.mode-encode": {
+        "message": "加密"
+    },
+    "app.toybox.cipher.mode-decode": {
+        "message": "破译"
+    },
+    "app.toybox.cipher.swap": {
+        "message": "互换"
+    },
+    "app.toybox.cipher.placeholder-encode": {
+        "message": "输入暗号（支持中文或英文）…"
+    },
+    "app.toybox.cipher.placeholder-decode": {
+        "message": "粘贴附魔台符文进行破译…"
+    },
+    "app.toybox.cipher.output-empty": {
+        "message": "转换结果将显示在这里…"
+    },
+    "app.toybox.cipher.copy": {
+        "message": "复制结果"
+    },
+    "app.toybox.cipher.copied": {
+        "message": "已复制！"
+    },
+    "app.toybox.excuses.title": {
+        "message": "炸服甩锅 / 退游借口生成器"
+    },
+    "app.toybox.excuses.subtitle": {
+        "message": "一键生成一本正经的 Minecraft 甩锅与开溜文案。"
+    },
+    "app.toybox.excuses.cat.all": {
+        "message": "全部"
+    },
+    "app.toybox.excuses.cat.crash": {
+        "message": "炸服甩锅"
+    },
+    "app.toybox.excuses.cat.death": {
+        "message": "死亡借口"
+    },
+    "app.toybox.excuses.cat.bail": {
+        "message": "鸽子退游"
+    },
+    "app.toybox.excuses.reroll": {
+        "message": "换一条"
+    },
+    "app.toybox.excuses.copy": {
+        "message": "复制去群里发"
+    },
+    "app.toybox.excuses.copied": {
+        "message": "已复制！"
+    },
+    "app.toybox.enchanting.title": {
+        "message": "虚拟 30 级附魔台"
+    },
+    "app.toybox.enchanting.subtitle": {
+        "message": "消耗虚拟经验等级，抽取毕业神装或离谱诅咒词条。"
+    },
+    "app.toybox.enchanting.xp": {
+        "message": "等级 {level}"
+    },
+    "app.toybox.enchanting.refill": {
+        "message": "喝附魔之瓶 (+30)"
+    },
+    "app.toybox.enchanting.cost": {
+        "message": "{cost} 级"
+    },
+    "app.toybox.enchanting.low-xp": {
+        "message": "经验不足 30 级，点击右上角免费喝一瓶附魔之瓶！"
+    },
+    "app.toybox.enchanting.rarity.common": {
+        "message": "普通"
+    },
+    "app.toybox.enchanting.rarity.rare": {
+        "message": "稀有"
+    },
+    "app.toybox.enchanting.rarity.epic": {
+        "message": "史诗"
+    },
+    "app.toybox.enchanting.rarity.legendary": {
+        "message": "毕业传说"
+    },
+    "app.toybox.enchanting.rarity.cursed": {
+        "message": "离谱诅咒"
+    },
+    "app.toybox.enchanting.recent": {
+        "message": "最近出货"
+    },
+    "app.toybox.arcade.title": {
+        "message": "彩蛋小游戏直通车"
+    },
+    "app.toybox.arcade.subtitle": {
+        "message": "直达启动器隐藏的美西螈彩蛋小游戏。"
+    },
+    "app.toybox.arcade.run.title": {
+        "message": "美西螈跑酷"
+    },
+    "app.toybox.arcade.run.description": {
+        "message": "水下无尽跑酷，躲避珊瑚收集钻石与不死图腾。"
+    },
+    "app.toybox.arcade.merge.title": {
+        "message": "合成大美西螈"
+    },
+    "app.toybox.arcade.merge.description": {
+        "message": "投放并合成可爱美西螈球球，冲击终极彩虹形态。"
+    },
+    "app.toybox.arcade.play": {
+        "message": "开始游玩"
+    },
+    "app.toybox.overlay.panic-stop": {
+        "message": "整活生效中 · 点击恢复正常 (Esc)"
+    },
+    "app.toybox.overlay.epilepsy.title": {
+        "message": "光敏性癫痫安全警告"
+    },
+    "app.toybox.overlay.epilepsy.header": {
+        "message": "即将开启快速高频变色与高饱和画面特效"
+    },
+    "app.toybox.overlay.epilepsy.body": {
+        "message": "该整活会让整个启动器界面持续疯狂切换高饱和彩色。如果您患有光敏性癫痫，或对快速闪烁/剧烈变色画面感到不适，请立即取消。开启后可随时按 Esc 键或点击顶部红色按钮瞬间停止并恢复正常。"
+    },
+    "app.toybox.overlay.epilepsy.cancel": {
+        "message": "取消"
+    },
+    "app.toybox.overlay.epilepsy.confirm": {
+        "message": "我已了解，开启疯狂变色"
+    },
+    "app.toybox.overlay.creeper.hiss": {
+        "message": "嘶嘶嘶…… {seconds}"
+    },
+    "app.toybox.overlay.creeper.died": {
+        "message": "你死了！"
+    },
+    "app.toybox.overlay.creeper.reason": {
+        "message": "玩家被「千万别点」大红按钮炸死了"
+    },
+    "app.toybox.overlay.creeper.respawn": {
+        "message": "重生"
+    },
+    "app.toybox.overlay.fake-crash.heading": {
+        "message": "检测到过度手贱，启动器决定给你表演一个假蓝屏。"
+    },
+    "app.toybox.overlay.fake-crash.detail": {
+        "message": "正在将你的所有钻石替换为泥土…… 99% 已完成（错误代码：BIG_RED_BUTTON_OVERFLOW）"
+    },
+    "app.toybox.overlay.fake-crash.safe": {
+        "message": "100% 纯属玩具箱整活！你的存档、Mod 和钻石完好无损。点击任意位置或按 Esc 秒回。"
     }
 }

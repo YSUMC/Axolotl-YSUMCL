@@ -52,6 +52,15 @@ export const utilityRoutes: RouteRecordRaw[] = [
         meta: { breadcrumb: [{ name: 'Screenshots' }] },
     },
     {
+        path: '/toybox',
+        name: 'Toybox',
+        component: () => import('@/pages/Toybox.vue'),
+        meta: {
+            breadcrumb: [{ name: 'Toybox' }],
+            discordActivity: 'Playing in the Toybox...',
+        },
+    },
+    {
         path: '/help/drop',
         name: 'DropHelp',
         component: () => import('@/pages/help/DropHelp.vue'),

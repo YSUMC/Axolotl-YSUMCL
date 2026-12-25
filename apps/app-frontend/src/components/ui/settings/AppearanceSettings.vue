@@ -446,6 +446,7 @@ const messages = defineMessages({
     navMultiplayer: { id: 'app.navigation.multiplayer', defaultMessage: 'Multiplayer' },
     navSkins: { id: 'app.navigation.skin-selector', defaultMessage: 'Skin selector' },
     navLab: { id: 'app.navigation.lab', defaultMessage: 'Lab' },
+    navToybox: { id: 'app.navigation.toybox', defaultMessage: 'Toybox' },
     fontsTitle: { id: 'app.appearance-settings.fonts.title', defaultMessage: 'Fonts' },
     fontsDescription: {
         id: 'app.appearance-settings.fonts.description',
@@ -540,6 +541,7 @@ const NAV_TREE_ITEMS: NavTreeItem[] = [
     { id: 'worlds', label: messages.navWorlds, group: 'play' },
     { id: 'skins', label: messages.navSkins, group: 'play' },
     { id: 'lab', label: messages.navLab, group: 'tools' },
+    { id: 'toybox', label: messages.navToybox, group: 'tools' },
 ]
 
 const NAV_TREE_GROUPS = [

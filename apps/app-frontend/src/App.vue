@@ -7,6 +7,7 @@ import {
     CompassIcon,
     ExternalIcon,
     FolderOpenIcon,
+    GiftIcon,
     GlobeIcon,
     HomeIcon,
     ImagesIcon,
@@ -76,6 +77,7 @@ import { type RouteLocationNormalizedLoaded, RouterView, useRoute, useRouter } f
 import { isMutmc } from '@/branding'
 import { clubMessages } from '@/components/club/messages'
 import InstanceExportModal from '@/components/lab/recipe-generator/InstanceExportModal.vue'
+import ToyboxPrankOverlay from '@/components/toybox/ToyboxPrankOverlay.vue'
 import AccountsCard from '@/components/ui/AccountsCard.vue'
 import UpdateAnnouncementModal from '@/components/ui/announcement/UpdateAnnouncementModal.vue'
 import AppActionBar from '@/components/ui/AppActionBar.vue'
@@ -1037,6 +1039,10 @@ const messages = defineMessages({
     lab: {
         id: 'app.navigation.lab',
         defaultMessage: 'Lab',
+    },
+    toybox: {
+        id: 'app.navigation.toybox',
+        defaultMessage: 'Toybox',
     },
     createInstance: {
         id: 'app.navigation.create-instance',
@@ -3009,6 +3015,14 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                     :to="`/web/${page.id}`"
                     ><GlobeIcon
                 /></NavButton>
+                <NavButton
+                    v-if="!themeStore.isNavItemHidden('toybox')"
+                    v-tooltip.right="formatMessage(messages.toybox)"
+                    to="/toybox"
+                    :is-primary="(r) => r.path.startsWith('/toybox')"
+                >
+                    <GiftIcon />
+                </NavButton>
             </NavRail>
             <div class="h-px w-6 mx-auto my-2 bg-surface-5"></div>
             <div class="quick-instance-scroll flex-1 min-h-0 overflow-x-hidden overflow-y-auto">
@@ -3232,6 +3246,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
         </div>
     </div>
     <I18nDebugPanel />
+    <ToyboxPrankOverlay />
     <NotificationPanel
         :has-sidebar="sidebarVisible"
         :on-error-action="exportNotificationErrorLogs"

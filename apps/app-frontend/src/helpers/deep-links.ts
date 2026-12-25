@@ -99,7 +99,15 @@ export function resolveOpenRoute(path: string, query?: string | null) {
         return null
     }
     if (
-        ['/downloads', '/create', '/skins', '/worlds', '/screenshots', '/help/drop'].includes(path)
+        [
+            '/downloads',
+            '/create',
+            '/skins',
+            '/worlds',
+            '/screenshots',
+            '/toybox',
+            '/help/drop',
+        ].includes(path)
     ) {
         return route(path, query)
     }

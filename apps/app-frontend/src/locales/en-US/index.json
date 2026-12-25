@@ -1,45 +1,127 @@
 {
-    "blueprints.official-resources": {"message": "Official mods are checked at each launch. Update the modpack from Home; resource packs, shaders and blueprints can be managed here."},
-    "blueprints.title": {"message": "Create blueprints"},
-    "blueprints.import": {"message": "Import NBT"},
-    "blueprints.refresh": {"message": "Refresh"},
-    "blueprints.folder": {"message": "Open folder"},
-    "blueprints.search": {"message": "Search blueprints"},
-    "blueprints.empty": {"message": "No NBT blueprints here. Import a file or drop it here to get started."},
-    "blueprints.select": {"message": "Select a blueprint to preview."},
-    "blueprints.loading": {"message": "Reading blueprint…"},
-    "blueprints.rename": {"message": "Rename"},
-    "blueprints.remove": {"message": "Remove"},
-    "blueprints.confirm-remove": {"message": "Remove {name}? A recovery copy will be kept in the game folder’s .launcher-blueprint-trash directory."},
-    "blueprints.save": {"message": "Save"},
-    "blueprints.cancel": {"message": "Cancel"},
-    "blueprints.confirm-import": {"message": "Copy {count} blueprint files into schematics? Existing files with the same name will be skipped."},
-    "blueprints.imported": {"message": "Copied {copied} · Skipped {skipped} · Failed {failed}"},
-    "blueprints.nbt-only": {"message": "Choose .nbt blueprint files."},
-    "blueprints.materials": {"message": "Block list"},
-    "blueprints.count": {"message": "{count} blocks"},
-    "blueprints.layer": {"message": "Show up to layer {layer}"},
-    "blueprints.reset": {"message": "Reset view"},
-    "blueprints.controls": {"message": "Drag to rotate · Scroll to zoom · Right-drag to pan"},
-    "blueprints.simplified": {"message": "Block layout preview. Mod-specific shapes and animations may look different in game. Counts include fluids and multi-block parts, not a crafting shopping list."},
-    "blueprints.large": {"message": "This blueprint is too large for the 3D preview (over 200,000 blocks). Its block list is still available."},
-    "blueprints.render-failed": {"message": "3D preview is unavailable. The block list is still available."},
-    "blueprints.truncated": {"message": "This directory is very large; some files are not shown."},
-    "club.home.arrange": { "message": "Auto arrange" },
-    "club.home.front": { "message": "Bring to front" },
-    "club.home.back": { "message": "Send to back" },
-    "club.home.selected-widget": { "message": "Selected section" },
-    "club.home.width-pixels": { "message": "Width (px)" },
-    "club.home.height-pixels": { "message": "Height (px)" },
-    "club.home.auto-height": { "message": "Auto height" },
-    "club.home.resize-width": { "message": "Resize width (drag or use arrow keys)" },
-    "club.home.resize-height": { "message": "Resize height (drag or use arrow keys)" },
-    "club.home.resize-both": { "message": "Resize width and height (drag or use arrow keys)" },
-    "club.home.resize-hint": { "message": "Drag a title to move a section. Resize its edges or enter a size; the contents shrink to fit. Release to save; Esc cancels. Auto arrange tidies the layout." },
-    "club.onboarding.resources.description": { "message": "Use + to add folders for blueprints, models or other files. Open a shortcut to drop in files, then confirm the copy. Browse game directory opens a read-only view." },
-    "club.onboarding.customize.title": { "message": "Make this home yours" },
-    "club.onboarding.resources.title": { "message": "Keep your resource folders close" },
-    "club.onboarding.customize.description": { "message": "Customize home lets you place sections anywhere, resize them with their contents, or add your own links. Use Auto arrange to tidy up. Club activities and maps update from your club administrator." },
+    "blueprints.official-resources": {
+        "message": "Official mods are checked at each launch. Update the modpack from Home; resource packs, shaders and blueprints can be managed here."
+    },
+    "blueprints.title": {
+        "message": "Create blueprints"
+    },
+    "blueprints.import": {
+        "message": "Import NBT"
+    },
+    "blueprints.refresh": {
+        "message": "Refresh"
+    },
+    "blueprints.folder": {
+        "message": "Open folder"
+    },
+    "blueprints.search": {
+        "message": "Search blueprints"
+    },
+    "blueprints.empty": {
+        "message": "No NBT blueprints here. Import a file or drop it here to get started."
+    },
+    "blueprints.select": {
+        "message": "Select a blueprint to preview."
+    },
+    "blueprints.loading": {
+        "message": "Reading blueprint…"
+    },
+    "blueprints.rename": {
+        "message": "Rename"
+    },
+    "blueprints.remove": {
+        "message": "Remove"
+    },
+    "blueprints.confirm-remove": {
+        "message": "Remove {name}? A recovery copy will be kept in the game folder’s .launcher-blueprint-trash directory."
+    },
+    "blueprints.save": {
+        "message": "Save"
+    },
+    "blueprints.cancel": {
+        "message": "Cancel"
+    },
+    "blueprints.confirm-import": {
+        "message": "Copy {count} blueprint files into schematics? Existing files with the same name will be skipped."
+    },
+    "blueprints.imported": {
+        "message": "Copied {copied} · Skipped {skipped} · Failed {failed}"
+    },
+    "blueprints.nbt-only": {
+        "message": "Choose .nbt blueprint files."
+    },
+    "blueprints.materials": {
+        "message": "Block list"
+    },
+    "blueprints.count": {
+        "message": "{count} blocks"
+    },
+    "blueprints.layer": {
+        "message": "Show up to layer {layer}"
+    },
+    "blueprints.reset": {
+        "message": "Reset view"
+    },
+    "blueprints.controls": {
+        "message": "Drag to rotate · Scroll to zoom · Right-drag to pan"
+    },
+    "blueprints.simplified": {
+        "message": "Block layout preview. Mod-specific shapes and animations may look different in game. Counts include fluids and multi-block parts, not a crafting shopping list."
+    },
+    "blueprints.large": {
+        "message": "This blueprint is too large for the 3D preview (over 200,000 blocks). Its block list is still available."
+    },
+    "blueprints.render-failed": {
+        "message": "3D preview is unavailable. The block list is still available."
+    },
+    "blueprints.truncated": {
+        "message": "This directory is very large; some files are not shown."
+    },
+    "club.home.arrange": {
+        "message": "Auto arrange"
+    },
+    "club.home.front": {
+        "message": "Bring to front"
+    },
+    "club.home.back": {
+        "message": "Send to back"
+    },
+    "club.home.selected-widget": {
+        "message": "Selected section"
+    },
+    "club.home.width-pixels": {
+        "message": "Width (px)"
+    },
+    "club.home.height-pixels": {
+        "message": "Height (px)"
+    },
+    "club.home.auto-height": {
+        "message": "Auto height"
+    },
+    "club.home.resize-width": {
+        "message": "Resize width (drag or use arrow keys)"
+    },
+    "club.home.resize-height": {
+        "message": "Resize height (drag or use arrow keys)"
+    },
+    "club.home.resize-both": {
+        "message": "Resize width and height (drag or use arrow keys)"
+    },
+    "club.home.resize-hint": {
+        "message": "Drag a title to move a section. Resize its edges or enter a size; the contents shrink to fit. Release to save; Esc cancels. Auto arrange tidies the layout."
+    },
+    "club.onboarding.resources.description": {
+        "message": "Use + to add folders for blueprints, models or other files. Open a shortcut to drop in files, then confirm the copy. Browse game directory opens a read-only view."
+    },
+    "club.onboarding.customize.title": {
+        "message": "Make this home yours"
+    },
+    "club.onboarding.resources.title": {
+        "message": "Keep your resource folders close"
+    },
+    "club.onboarding.customize.description": {
+        "message": "Customize home lets you place sections anywhere, resize them with their contents, or add your own links. Use Auto arrange to tidy up. Club activities and maps update from your club administrator."
+    },
     "club.home.customize": {
         "message": "Customize home"
     },
@@ -229,10 +311,18 @@
     "club.paths.truncated": {
         "message": "This directory has more than 10,000 entries. Use your file manager to view all files."
     },
-    "app.instance-tag.permanent": { "message": "Permanent" },
-    "app.instance-tag.event": { "message": "Event" },
-    "app.instance-tag.minigame": { "message": "Minigame" },
-    "app.instance-tag.modded": { "message": "Modded" },
+    "app.instance-tag.permanent": {
+        "message": "Permanent"
+    },
+    "app.instance-tag.event": {
+        "message": "Event"
+    },
+    "app.instance-tag.minigame": {
+        "message": "Minigame"
+    },
+    "app.instance-tag.modded": {
+        "message": "Modded"
+    },
     "app.close-launcher.product-title": {
         "message": "Choose how to close {productName}"
     },
@@ -16052,5 +16142,305 @@
     },
     "mutmc.unavailable": {
         "message": "MUT services are unavailable. Please refresh later."
+    },
+    "app.navigation.toybox": {
+        "message": "Toybox"
+    },
+    "app.toybox.title": {
+        "message": "Toybox"
+    },
+    "app.toybox.subtitle": {
+        "message": "Daily luck, questionable buttons, and Minecraft chaos."
+    },
+    "app.toybox.restore-all": {
+        "message": "Restore normal (Esc)"
+    },
+    "app.toybox.daily-luck.title": {
+        "message": "Daily luck"
+    },
+    "app.toybox.daily-luck.roll": {
+        "message": "Check today’s luck"
+    },
+    "app.toybox.daily-luck.rolling": {
+        "message": "Consulting the axolotls…"
+    },
+    "app.toybox.daily-luck.locked": {
+        "message": "Checked today"
+    },
+    "app.toybox.daily-luck.locked-hint": {
+        "message": "Today’s roll is locked until midnight. Want better luck? Go boop the axolotl for karma!"
+    },
+    "app.toybox.daily-luck.prompt": {
+        "message": "Draw a random luck score from 0 to 100 for today."
+    },
+    "app.toybox.daily-luck.good-for": {
+        "message": "Good for"
+    },
+    "app.toybox.daily-luck.avoid-for": {
+        "message": "Avoid"
+    },
+    "app.toybox.daily-luck.easter-egg": {
+        "message": "Special number"
+    },
+    "app.toybox.daily-luck.tier.cursed": {
+        "message": "Bedrock bottom"
+    },
+    "app.toybox.daily-luck.tier.unlucky": {
+        "message": "Creeper magnet"
+    },
+    "app.toybox.daily-luck.tier.low": {
+        "message": "Bumpy road"
+    },
+    "app.toybox.daily-luck.tier.neutral": {
+        "message": "Vanilla steady"
+    },
+    "app.toybox.daily-luck.tier.good": {
+        "message": "Emerald luck"
+    },
+    "app.toybox.daily-luck.tier.great": {
+        "message": "Golden apple aura"
+    },
+    "app.toybox.daily-luck.tier.blessed": {
+        "message": "Chosen one"
+    },
+    "app.toybox.daily-luck.tier.mythic": {
+        "message": "Mythic blue axolotl"
+    },
+    "app.toybox.red-button.title": {
+        "message": "Do not press"
+    },
+    "app.toybox.red-button.label": {
+        "message": "DO NOT PRESS"
+    },
+    "app.toybox.red-button.clicks": {
+        "message": "Pressed {count} times"
+    },
+    "app.toybox.red-button.stop-all": {
+        "message": "Restore normal"
+    },
+    "app.toybox.red-button.picker-show": {
+        "message": "Pick a specific prank"
+    },
+    "app.toybox.red-button.picker-hide": {
+        "message": "Hide prank list"
+    },
+    "app.toybox.red-button.runaway-caught": {
+        "message": "You caught the runaway button!"
+    },
+    "app.toybox.red-button.runaway-stop": {
+        "message": "Call it back"
+    },
+    "app.toybox.roulette.title": {
+        "message": "What to play today?"
+    },
+    "app.toybox.roulette.subtitle": {
+        "message": "Spin your installed instances or custom ideas."
+    },
+    "app.toybox.roulette.spin": {
+        "message": "Spin the wheel"
+    },
+    "app.toybox.roulette.spinning": {
+        "message": "Spinning…"
+    },
+    "app.toybox.roulette.launch": {
+        "message": "Play this one!"
+    },
+    "app.toybox.roulette.open": {
+        "message": "Open instance"
+    },
+    "app.toybox.roulette.custom-placeholder": {
+        "message": "Add custom option (e.g. Build a castle)"
+    },
+    "app.toybox.roulette.add": {
+        "message": "Add"
+    },
+    "app.toybox.roulette.empty": {
+        "message": "No instances found yet—add a couple custom ideas below to spin!"
+    },
+    "app.toybox.roulette.winner": {
+        "message": "Destiny chose"
+    },
+    "app.toybox.roulette.custom-tag": {
+        "message": "Custom"
+    },
+    "app.toybox.roulette.launching": {
+        "message": "Launching {name}…"
+    },
+    "app.toybox.wooden-fish.title": {
+        "message": "Boop the Axolotl"
+    },
+    "app.toybox.wooden-fish.subtitle": {
+        "message": "Tap to stack virtual karma & mining luck."
+    },
+    "app.toybox.wooden-fish.karma": {
+        "message": "Karma: {count}"
+    },
+    "app.toybox.wooden-fish.auto-on": {
+        "message": "Auto-boop: ON"
+    },
+    "app.toybox.wooden-fish.auto-off": {
+        "message": "Auto-boop"
+    },
+    "app.toybox.wooden-fish.sound-on": {
+        "message": "Sound: ON"
+    },
+    "app.toybox.wooden-fish.sound-off": {
+        "message": "Muted"
+    },
+    "app.toybox.wooden-fish.tap-hint": {
+        "message": "Click the axolotl to accumulate karma"
+    },
+    "app.toybox.cipher.title": {
+        "message": "Enchanting table cipher"
+    },
+    "app.toybox.cipher.subtitle": {
+        "message": "Convert text to and from Standard Galactic Alphabet runes."
+    },
+    "app.toybox.cipher.mode-encode": {
+        "message": "Encrypt"
+    },
+    "app.toybox.cipher.mode-decode": {
+        "message": "Decrypt"
+    },
+    "app.toybox.cipher.swap": {
+        "message": "Swap"
+    },
+    "app.toybox.cipher.placeholder-encode": {
+        "message": "Type secret message (English or Chinese)…"
+    },
+    "app.toybox.cipher.placeholder-decode": {
+        "message": "Paste enchanting runes to decode…"
+    },
+    "app.toybox.cipher.output-empty": {
+        "message": "Runes will appear here…"
+    },
+    "app.toybox.cipher.copy": {
+        "message": "Copy result"
+    },
+    "app.toybox.cipher.copied": {
+        "message": "Copied!"
+    },
+    "app.toybox.excuses.title": {
+        "message": "Minecraft excuse generator"
+    },
+    "app.toybox.excuses.subtitle": {
+        "message": "Blame solar flares, stealth creepers, or dorm power outages."
+    },
+    "app.toybox.excuses.cat.all": {
+        "message": "All"
+    },
+    "app.toybox.excuses.cat.crash": {
+        "message": "Server crash"
+    },
+    "app.toybox.excuses.cat.death": {
+        "message": "Bad death"
+    },
+    "app.toybox.excuses.cat.bail": {
+        "message": "Logging off"
+    },
+    "app.toybox.excuses.reroll": {
+        "message": "Another excuse"
+    },
+    "app.toybox.excuses.copy": {
+        "message": "Copy for chat"
+    },
+    "app.toybox.excuses.copied": {
+        "message": "Copied!"
+    },
+    "app.toybox.enchanting.title": {
+        "message": "Lv. 30 Enchanting Table"
+    },
+    "app.toybox.enchanting.subtitle": {
+        "message": "Spend virtual XP levels for serious or deeply cursed rolls."
+    },
+    "app.toybox.enchanting.xp": {
+        "message": "Lv. {level}"
+    },
+    "app.toybox.enchanting.refill": {
+        "message": "Drink XP bottle (+30)"
+    },
+    "app.toybox.enchanting.cost": {
+        "message": "Lv. {cost}"
+    },
+    "app.toybox.enchanting.low-xp": {
+        "message": "Not enough XP—drink an XP bottle!"
+    },
+    "app.toybox.enchanting.rarity.common": {
+        "message": "Common"
+    },
+    "app.toybox.enchanting.rarity.rare": {
+        "message": "Rare"
+    },
+    "app.toybox.enchanting.rarity.epic": {
+        "message": "Epic"
+    },
+    "app.toybox.enchanting.rarity.legendary": {
+        "message": "God roll"
+    },
+    "app.toybox.enchanting.rarity.cursed": {
+        "message": "Cursed!"
+    },
+    "app.toybox.enchanting.recent": {
+        "message": "Recent rolls"
+    },
+    "app.toybox.arcade.title": {
+        "message": "Mini-game arcade"
+    },
+    "app.toybox.arcade.subtitle": {
+        "message": "Direct shortcuts to the hidden launcher games."
+    },
+    "app.toybox.arcade.run.title": {
+        "message": "Axolotl Run"
+    },
+    "app.toybox.arcade.run.description": {
+        "message": "Endless underwater runner—dodge coral, grab diamonds and totems."
+    },
+    "app.toybox.arcade.merge.title": {
+        "message": "Merge Axolotl"
+    },
+    "app.toybox.arcade.merge.description": {
+        "message": "Drop and combine adorable axolotl orbs into the ultimate rainbow form."
+    },
+    "app.toybox.arcade.play": {
+        "message": "Play now"
+    },
+    "app.toybox.overlay.panic-stop": {
+        "message": "Prank active — Restore normal (Esc)"
+    },
+    "app.toybox.overlay.epilepsy.title": {
+        "message": "Photosensitive epilepsy warning"
+    },
+    "app.toybox.overlay.epilepsy.header": {
+        "message": "Rapid flashing & intense color changes ahead"
+    },
+    "app.toybox.overlay.epilepsy.body": {
+        "message": "This prank rapidly cycles the entire launcher through high-saturation rainbow colors. If you have photosensitive epilepsy or discomfort with flashing visuals, cancel now. You can press Esc or click the top restore bar at any moment to stop immediately."
+    },
+    "app.toybox.overlay.epilepsy.cancel": {
+        "message": "Cancel"
+    },
+    "app.toybox.overlay.epilepsy.confirm": {
+        "message": "I understand, start color chaos"
+    },
+    "app.toybox.overlay.creeper.hiss": {
+        "message": "Ssssss… {seconds}"
+    },
+    "app.toybox.overlay.creeper.died": {
+        "message": "You Died!"
+    },
+    "app.toybox.overlay.creeper.reason": {
+        "message": "Player was blown up by the Big Red Button"
+    },
+    "app.toybox.overlay.creeper.respawn": {
+        "message": "Respawn"
+    },
+    "app.toybox.overlay.fake-crash.heading": {
+        "message": "Your launcher ran into too much curiosity and needs a dramatic pause."
+    },
+    "app.toybox.overlay.fake-crash.detail": {
+        "message": "Replacing all your diamonds with dirt blocks… 99% complete (Error code: BIG_RED_BUTTON_OVERFLOW)"
+    },
+    "app.toybox.overlay.fake-crash.safe": {
+        "message": "100% prank! Your worlds, mods, and diamonds are untouched. Click anywhere or press Esc to return."
     }
 }
