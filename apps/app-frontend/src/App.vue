@@ -73,7 +73,8 @@ import { saveWindowState, StateFlags } from '@tauri-apps/plugin-window-state'
 import { computed, nextTick, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { type RouteLocationNormalizedLoaded, RouterView, useRoute, useRouter } from 'vue-router'
 
-import { isMutmc, launcherBrand } from '@/branding'
+import { isMutmc } from '@/branding'
+import { clubMessages } from '@/components/club/messages'
 import InstanceExportModal from '@/components/lab/recipe-generator/InstanceExportModal.vue'
 import AccountsCard from '@/components/ui/AccountsCard.vue'
 import UpdateAnnouncementModal from '@/components/ui/announcement/UpdateAnnouncementModal.vue'
@@ -210,7 +211,9 @@ import { createServerInstall, provideServerInstall } from '@/providers/server-in
 import { setupProviders } from '@/providers/setup'
 import { setupAuthProvider } from '@/providers/setup/auth'
 import { setupLoadingStateProvider } from '@/providers/setup/loading-state'
+import { clubWebPages, navVisible, useClubExperienceSync } from '@/store/club-experience'
 import { useError } from '@/store/error.js'
+import { resourceBrowserOwnsDrop } from '@/store/resource-browser'
 import { useTheming } from '@/store/state'
 
 import { AppNotificationManager } from './providers/app-notifications'
@@ -218,6 +221,7 @@ import { AppPopupNotificationManager } from './providers/app-popup-notifications
 
 const themeStore = useTheming()
 /** While a dialog is open no shortcut fires, including the one being recorded. */
+useClubExperienceSync()
 const { hasModal } = useModalStack()
 const router = useRouter()
 const route = useRoute()
@@ -2091,7 +2095,12 @@ const dropImport = useDropImport({
     popupNotificationManager,
     installModpackFromPath,
     contentInstall,
-    fileDrop,
+    fileDrop: {
+        listenNativeFileDrop: (handler) =>
+            fileDrop.listenNativeFileDrop((event) => {
+                if (!resourceBrowserOwnsDrop.value) return handler(event)
+            }),
+    },
     onSkinsPage,
     onSchematicWorkshopPage,
     onSettingsPage,
@@ -2916,16 +2925,16 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
         <div
             class="app-grid-navbar bg-surface-bar flex flex-col p-[0.5rem] pt-0 gap-[0.5rem] w-[--left-bar-width] overflow-hidden"
         >
-            <NavRail>
+            <NavRail class="max-h-[70vh] shrink-0 overflow-y-auto overflow-x-hidden">
                 <NavButton
-                    v-if="!themeStore.isNavItemHidden('home')"
+                    v-if="navVisible('home') && !themeStore.isNavItemHidden('home')"
                     v-tooltip.right="formatMessage(messages.home)"
                     to="/"
                 >
                     <HomeIcon />
                 </NavButton>
                 <NavButton
-                    v-if="launcherBrand.partners"
+                    v-if="navVisible('partners')"
                     v-tooltip.right="formatMessage(messages.partners)"
                     data-onboarding-id="nav-partners"
                     to="/partners"
@@ -2933,7 +2942,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                     <UsersIcon />
                 </NavButton>
                 <NavButton
-                    v-if="!themeStore.isNavItemHidden('skins')"
+                    v-if="navVisible('skins') && !themeStore.isNavItemHidden('skins')"
                     v-tooltip.right="formatMessage(messages.skinSelector)"
                     data-onboarding-id="nav-skins"
                     to="/skins"
@@ -2941,7 +2950,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                     <ChangeSkinIcon />
                 </NavButton>
                 <NavButton
-                    v-if="!themeStore.isNavItemHidden('library')"
+                    v-if="navVisible('library') && !themeStore.isNavItemHidden('library')"
                     v-tooltip.right="formatMessage(messages.library)"
                     data-onboarding-id="nav-library"
                     to="/library"
@@ -2957,7 +2966,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                     <LibraryIcon />
                 </NavButton>
                 <NavButton
-                    v-if="!themeStore.isNavItemHidden('discover')"
+                    v-if="navVisible('discover') && !themeStore.isNavItemHidden('discover')"
                     v-tooltip.right="formatMessage(messages.discoverContent)"
                     data-onboarding-id="nav-discover"
                     :to="discoverContentPath"
@@ -2968,7 +2977,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                     <CompassIcon />
                 </NavButton>
                 <NavButton
-                    v-if="!themeStore.isNavItemHidden('screenshots')"
+                    v-if="navVisible('screenshots') && !themeStore.isNavItemHidden('screenshots')"
                     v-tooltip.right="formatMessage(messages.screenshots)"
                     data-onboarding-id="nav-screenshots"
                     to="/screenshots"
@@ -2977,13 +2986,29 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                     <ImagesIcon />
                 </NavButton>
                 <NavButton
-                    v-tooltip.right="'云地图'"
+                    v-if="navVisible('maps')"
+                    v-tooltip.right="formatMessage(clubMessages.maps)"
                     data-onboarding-id="nav-cloud-map"
                     to="/cloud-map"
                     :is-primary="(r) => r.path.startsWith('/cloud-map')"
                 >
                     <GlobeIcon />
                 </NavButton>
+                <NavButton
+                    v-if="navVisible('activities')"
+                    v-tooltip.right="formatMessage(clubMessages.activities)"
+                    data-onboarding-id="nav-activities"
+                    to="/activities"
+                    ><UsersIcon
+                /></NavButton>
+                <NavButton
+                    v-for="page in clubWebPages"
+                    :key="page.id"
+                    v-tooltip.right="page.title"
+                    :aria-label="page.title"
+                    :to="`/web/${page.id}`"
+                    ><GlobeIcon
+                /></NavButton>
             </NavRail>
             <div class="h-px w-6 mx-auto my-2 bg-surface-5"></div>
             <div class="quick-instance-scroll flex-1 min-h-0 overflow-x-hidden overflow-y-auto">
@@ -2992,6 +3017,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                 </suspense>
             </div>
             <NavButton
+                v-if="navVisible('create')"
                 v-tooltip.right="formatMessage(messages.createInstance)"
                 data-onboarding-id="create-instance"
                 to="/create"
@@ -3000,6 +3026,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                 <PlusIcon />
             </NavButton>
             <NavButton
+                v-if="navVisible('settings')"
                 v-tooltip.right="formatMessage(commonMessages.settingsLabel)"
                 data-onboarding-id="nav-settings"
                 to="/settings"

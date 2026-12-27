@@ -65,16 +65,10 @@
 					"url": "https://skin.ysumc.net/api/launcher/announcements"
 				},
 				{
-					"url": "https://skin.ysumc.net/api/launcher/mutmc/announcements"
-				},
-				{
 					"url": "https://skin.ysumc.net/api/launcher/update/*"
 				},
 				{
 					"url": "https://skin.ysumc.net/textures/*"
-				},
-				{
-					"url": "https://skin.ysumc.net/api/launcher/mutmc/update/*"
 				},
 				{
 					"url": "http://localhost:8000/*"

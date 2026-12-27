@@ -979,6 +979,53 @@ async fn start(request: InstallRequest) -> crate::Result<InstallJobSnapshot> {
 async fn validate_official_content_write(
     request: &InstallRequest,
 ) -> crate::Result<()> {
+    if let InstallRequest::InstallContentBatch {
+        instance_id, items, ..
+    } = request
+    {
+        for item in items {
+            if let crate::install::InstallContentBatchItem::FrozenResource {
+                plan,
+            } = item
+            {
+                for action in &plan.actions {
+                    crate::managed::ensure_content_path_editable(
+                        instance_id,
+                        &action.target_relative_path,
+                    )
+                    .await?;
+                    if let Some(current) = &action.current {
+                        crate::managed::ensure_content_path_editable(
+                            instance_id,
+                            &current.relative_path,
+                        )
+                        .await?;
+                    }
+                }
+            } else {
+                crate::managed::ensure_content_editable(instance_id).await?;
+            }
+        }
+        return Ok(());
+    }
+    if let InstallRequest::ChangeContent {
+        instance_id,
+        intent,
+        ..
+    } = request
+    {
+        for action in
+            crate::instance::resolve_content_change_actions(instance_id, intent)
+                .await?
+        {
+            crate::managed::ensure_content_path_editable(
+                instance_id,
+                action.relative_path.as_deref().unwrap_or(""),
+            )
+            .await?;
+        }
+        return Ok(());
+    }
     if request.official_spec().is_none()
         && !matches!(
             request,

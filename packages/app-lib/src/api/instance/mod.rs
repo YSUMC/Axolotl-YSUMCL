@@ -10,6 +10,7 @@ mod install;
 mod lifecycle;
 mod paths;
 pub(crate) mod projects;
+mod resource_browser;
 mod run;
 mod screenshot_groups;
 mod screenshots;
@@ -88,6 +89,10 @@ pub use self::projects::{
     restore_pack_member_default, rollback_project, toggle_content_entries,
     toggle_content_entry, toggle_disable_project,
     update_managed_modrinth_version,
+};
+pub use self::resource_browser::{
+    ResourceDirectory, ResourceImportResult, browse_resources,
+    change_blueprint, import_resource_files, read_resource_text,
 };
 pub use self::run::{
     GcLaunchIntent, GcLaunchReport, QuickPlayType, kill, run,

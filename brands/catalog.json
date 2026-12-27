@@ -17,7 +17,7 @@
         "identifier": "live.mutmc.launcher",
         "scheme": "mutmcl",
         "website": "https://mutmc.live/",
-        "apiBase": "https://skin.ysumc.net/api/launcher/mutmc",
+        "apiBase": "https://op.mutmc.live/api/modpack/launcher",
         "loginMode": "microsoft",
         "partners": false
     }

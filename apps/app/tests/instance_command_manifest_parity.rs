@@ -95,6 +95,10 @@ fn instance_runtime_handlers_are_registered_in_build_manifest() {
         "instance_discard_upgrade_plan",
         "instance_get_post_upgrade_notice",
         "instance_dismiss_post_upgrade_notice",
+        "instance_browse_resources",
+        "instance_read_resource_text",
+        "instance_import_resource_files",
+        "instance_change_blueprint",
     ] {
         assert!(
             runtime.contains(command),

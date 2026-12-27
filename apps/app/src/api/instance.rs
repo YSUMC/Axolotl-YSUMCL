@@ -93,6 +93,10 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
             instance_install_mcarchive_modloader,
             instance_import_mcarchive_modloader,
             instance_get_full_path,
+            instance_browse_resources,
+            instance_read_resource_text,
+            instance_import_resource_files,
+            instance_change_blueprint,
             instance_get_mod_full_path,
             instance_check_installed,
             instance_queue_content_batch,
@@ -1984,6 +1988,36 @@ pub async fn managed_fetch_manifest(
 }
 
 #[tauri::command]
+pub async fn instance_browse_resources(
+    instance_id: String,
+    relative: String,
+) -> Result<theseus::instance::ResourceDirectory> {
+    Ok(theseus::instance::browse_resources(&instance_id, relative).await?)
+}
+
+#[tauri::command]
+pub async fn instance_read_resource_text(
+    instance_id: String,
+    relative: String,
+) -> Result<String> {
+    Ok(theseus::instance::read_resource_text(&instance_id, relative).await?)
+}
+
+#[tauri::command]
+pub async fn instance_import_resource_files(
+    instance_id: String,
+    relative: String,
+    sources: Vec<PathBuf>,
+) -> Result<theseus::instance::ResourceImportResult> {
+    Ok(theseus::instance::import_resource_files(
+        &instance_id,
+        relative,
+        sources,
+    )
+    .await?)
+}
+
+#[tauri::command]
 pub async fn managed_sync(
     manifest_url: String,
 ) -> Result<theseus::managed::ManagedSyncReport> {
@@ -2037,4 +2071,16 @@ pub async fn managed_register_instance(
 pub async fn managed_ensure_runnable(instance_id: String) -> Result<()> {
     theseus::managed::ensure_instance_runnable(&instance_id).await?;
     Ok(())
+}
+
+#[tauri::command]
+pub async fn instance_change_blueprint(
+    instance_id: String,
+    relative: String,
+    new_name: Option<String>,
+) -> Result<()> {
+    Ok(
+        theseus::instance::change_blueprint(&instance_id, relative, new_name)
+            .await?,
+    )
 }

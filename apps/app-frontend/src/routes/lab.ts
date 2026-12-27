@@ -19,8 +19,9 @@ export const labRoutes: RouteRecordRaw[] = [
     {
         path: '/cloud-map',
         name: 'CloudMap',
-        component: () => import('@/pages/CloudMap.vue'),
-        meta: { breadcrumb: [{ name: '云地图' }] },
+        component: () => import('@/pages/EmbeddedPage.vue'),
+        props: { maps: true },
+        meta: { breadcrumb: [{ name: 'Online maps' }] },
     },
     {
         path: '/lab/skin-editor',

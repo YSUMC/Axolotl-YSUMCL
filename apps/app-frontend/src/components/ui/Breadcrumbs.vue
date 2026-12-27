@@ -102,6 +102,8 @@ import { Avatar, commonMessages, defineMessages, useVIntl } from '@modrinth/ui'
 import { type Component, computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { clubMessages } from '@/components/club/messages'
+import { blueprintMessages } from '@/components/instance/blueprint-messages'
 import { resolveBreadcrumbLabel } from '@/helpers/breadcrumb-label'
 import { useBreadcrumbs } from '@/store/breadcrumbs'
 
@@ -153,6 +155,9 @@ const messages = defineMessages({
 })
 
 const staticLabels = {
+    'Online maps': clubMessages.maps,
+    'Club activities': clubMessages.activities,
+    'Web page': clubMessages.web,
     Home: messages.home,
     Partners: messages.partners,
     Worlds: messages.worlds,
@@ -169,6 +174,7 @@ const staticLabels = {
     'Mod translation': messages.modTranslation,
     'Skin editor': messages.skinEditor,
     Content: messages.content,
+    'Create blueprints': blueprintMessages.title,
     Files: messages.files,
     Studio: messages.studio,
     Logs: messages.logs,
@@ -194,6 +200,7 @@ const staticIcons: Record<string, Component> = {
     'Mod translation': CodeIcon,
     'Skin editor': PencilIcon,
     Content: PackageIcon,
+    'Create blueprints': PackageIcon,
     Files: FolderIcon,
     Studio: CodeIcon,
     Logs: FileTextIcon,

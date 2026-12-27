@@ -1,10 +1,12 @@
-//! Account-scoped requests to the pinned YSUMC launcher API.
+//! Account-scoped requests to each brand's pinned launcher API.
 use crate::State;
 use crate::state::Credentials;
 use futures::StreamExt;
 use reqwest::{Method, Url};
 use serde::Deserialize;
-use std::time::Duration;
+use sha2::Digest;
+use std::sync::OnceLock;
+use std::time::{Duration, Instant};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -19,13 +21,16 @@ fn invalid(message: &str) -> crate::Error {
 }
 
 pub fn is_api_url(value: &str) -> bool {
+    let Ok(base) = Url::parse(&crate::branding::active().api_base) else {
+        return false;
+    };
     Url::parse(value).is_ok_and(|url| {
         url.scheme() == "https"
-            && url.host_str() == Some("skin.ysumc.net")
-            && url.port_or_known_default() == Some(443)
+            && url.host_str() == base.host_str()
+            && url.port_or_known_default() == base.port_or_known_default()
             && url.username().is_empty()
             && url.password().is_none()
-            && url.path().starts_with("/api/launcher/")
+            && url.path().starts_with(&format!("{}/", base.path()))
             && url.fragment().is_none()
     })
 }
@@ -35,13 +40,14 @@ pub async fn account_scope() -> crate::Result<Option<String>> {
 }
 
 async fn credentials() -> crate::Result<Option<Credentials>> {
-    if crate::branding::active().id != "ysumc" {
-        return Ok(None);
-    }
     let state = State::get().await?;
     Ok(Credentials::get_active_without_refresh(&state.pool)
         .await?
         .filter(|account| {
+            if crate::branding::active().id == "mutmc" {
+                return account.is_microsoft()
+                    && !account.access_token.is_empty();
+            }
             account.is_yggdrasil()
                 && account.yggdrasil.as_ref().is_some_and(|provider| {
                     crate::ysumc::is_yggdrasil_api_root(&provider.api_root)
@@ -49,15 +55,93 @@ async fn credentials() -> crate::Result<Option<Credentials>> {
         }))
 }
 
+/// Ownership is checked against official HTTPS services, independently of
+/// saved profile names, offline UUIDs, mirrors and the insecure network option.
+pub(crate) async fn verify_premium(account: &Credentials) -> crate::Result<()> {
+    if crate::branding::active().id != "mutmc" {
+        return Ok(());
+    }
+    if !account.is_microsoft() {
+        return Err(invalid("请使用拥有 Minecraft Java 正版授权的微软账号"));
+    }
+    static VERIFIED: OnceLock<tokio::sync::Mutex<Option<(Vec<u8>, Instant)>>> =
+        OnceLock::new();
+    let digest = sha2::Sha256::digest(account.access_token.as_bytes()).to_vec();
+    let mut verified = VERIFIED
+        .get_or_init(|| tokio::sync::Mutex::new(None))
+        .lock()
+        .await;
+    if verified.as_ref().is_some_and(|(key, at)| {
+        key == &digest && at.elapsed() < Duration::from_secs(60)
+    }) {
+        return Ok(());
+    }
+    let client = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(Duration::from_secs(10))
+        .build()?;
+    let license_url = format!(
+        "https://api.minecraftservices.com/entitlements/license?requestId={}",
+        uuid::Uuid::new_v4()
+    );
+    for (url, license) in [
+        (license_url.as_str(), true),
+        ("https://api.minecraftservices.com/minecraft/profile", false),
+    ] {
+        let response = client
+            .get(url)
+            .bearer_auth(&account.access_token)
+            .send()
+            .await?;
+        if !response.status().is_success() {
+            return Err(invalid("正版验证失败，请重新登录微软账号或稍后重试"));
+        }
+        let mut stream = response.bytes_stream();
+        let mut bytes = Vec::new();
+        while let Some(chunk) = stream.next().await {
+            bytes.extend_from_slice(&chunk?);
+            if bytes.len() > 256 * 1024 {
+                return Err(invalid("Minecraft 正版验证响应异常"));
+            }
+        }
+        let value: serde_json::Value = serde_json::from_slice(&bytes)?;
+        let valid = if license {
+            value["items"].as_array().is_some_and(|items| {
+                items.iter().any(|item| item["name"] == "game_minecraft")
+            })
+        } else {
+            value["id"]
+                .as_str()
+                .and_then(|id| uuid::Uuid::parse_str(id).ok())
+                == Some(account.offline_profile.id)
+        };
+        if !valid {
+            return Err(invalid(
+                "此账号没有有效的 Minecraft Java 正版授权，或登录档案不匹配",
+            ));
+        }
+    }
+    *verified = Some((digest, Instant::now()));
+    Ok(())
+}
+
 pub async fn authorization(url: &str) -> crate::Result<Option<String>> {
     if !is_api_url(url) {
         return Ok(None);
     }
     let Some(mut account) = credentials().await? else {
+        if crate::branding::active().id == "mutmc" {
+            return Err(invalid("请先登录微软正版账号"));
+        }
         return Ok(None);
     };
     let state = State::get().await?;
     account.refresh_inner(&state.pool, false).await?;
+    verify_premium(&account).await?;
+    if account_scope().await?.as_deref() != Some(account.account_id().as_str())
+    {
+        return Err(invalid("账号已切换，请重新加载"));
+    }
     Ok(Some(format!("Bearer {}", account.access_token)))
 }
 
@@ -70,6 +154,9 @@ async fn request(
     }
     let state = State::get().await?;
     let mut account = credentials().await?;
+    if crate::branding::active().id == "mutmc" && account.is_none() {
+        return Err(invalid("请先登录微软正版账号"));
+    }
     let scope = account.as_ref().map(|account| account.account_id());
     // Ignore the optional insecure transport setting for authenticated traffic.
     let client = reqwest::Client::builder()
@@ -77,11 +164,21 @@ async fn request(
         .timeout(Duration::from_secs(20))
         .build()?;
     for retry in 0..2 {
+        let target = if std::env::consts::OS == "macos" {
+            "darwin"
+        } else {
+            std::env::consts::OS
+        };
         let mut request = client
             .request(method.clone(), url)
-            .header("Accept", "application/json");
+            .header("Accept", "application/json")
+            .header(
+                "X-Axolotl-Platform",
+                format!("{target}-{}", std::env::consts::ARCH),
+            );
         if let Some(account) = account.as_mut() {
             account.refresh_inner(&state.pool, retry > 0).await?;
+            verify_premium(account).await?;
             request = request.bearer_auth(&account.access_token);
         }
         let response = request.send().await?;
@@ -133,7 +230,7 @@ pub async fn document(
         Document::Releases => "update/releases",
     };
     let mut url =
-        Url::parse(&format!("{}/api/launcher/{path}", crate::ysumc::SITE_URL))?;
+        Url::parse(&format!("{}/{path}", crate::branding::active().api_base))?;
     for (key, value) in [("version", version), ("channel", channel)] {
         if let Some(value) = value {
             if value.len() > 100 {
@@ -150,9 +247,8 @@ pub async fn document(
 pub(crate) async fn pack_download(
     url: &str,
 ) -> crate::Result<(String, Option<(String, String)>)> {
-    if !is_api_url(url)
-        || !Url::parse(url)?.path().starts_with("/api/launcher/packs/")
-    {
+    let pack_prefix = format!("{}/packs/", crate::branding::active().api_base);
+    if !is_api_url(url) || !url.starts_with(&pack_prefix) {
         return Ok((url.into(), None));
     }
     let response = request(url, Method::HEAD).await?;

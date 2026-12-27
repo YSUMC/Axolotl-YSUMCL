@@ -5,6 +5,18 @@ import type { RouteRecordRaw } from 'vue-router'
 import { launcherBrand } from '@/branding'
 
 export const homeRoutes: RouteRecordRaw[] = [
+    {
+        path: '/activities',
+        name: 'ClubActivities',
+        component: () => import('@/pages/ClubActivities.vue'),
+        meta: { breadcrumb: [{ name: 'Club activities' }] },
+    },
+    {
+        path: '/web/:pageId',
+        name: 'EmbeddedPage',
+        component: () => import('@/pages/EmbeddedPage.vue'),
+        meta: { breadcrumb: [{ name: 'Web page' }] },
+    },
     ...(launcherBrand.partners
         ? [
               {

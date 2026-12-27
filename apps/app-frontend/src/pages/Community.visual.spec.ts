@@ -1,10 +1,11 @@
 import '@/test/visual-styles.scss'
 import '@/assets/stylesheets/ysumc.scss'
 
+import { openUrl } from '@tauri-apps/plugin-opener'
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { page } from 'vitest/browser'
-import { h } from 'vue'
+import { page, userEvent } from 'vitest/browser'
+import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import type { MinecraftAccount } from '@/helpers/minecraft-account'
@@ -26,6 +27,12 @@ vi.mock('@modrinth/ui', async () => ({
     ButtonLink: (await import('../../../../packages/ui/src/components/base/buttons/ButtonLink.vue'))
         .default,
     SkinPreviewRenderer: { render: () => h('div', { 'data-testid': 'skin-character' }) },
+    NewModal: defineComponent({
+        setup: (_, { expose }) => {
+            expose({ show: vi.fn(), hide: vi.fn() })
+            return () => null
+        },
+    }),
     defineMessages: (messages: unknown) => messages,
     useVIntl: () => ({
         formatMessage: (
@@ -62,6 +69,7 @@ vi.mock('@/helpers/managed', () => ({
 
 let wrapper: ReturnType<typeof mount> | undefined
 beforeEach(() => {
+    localStorage.clear()
     ysumcAccount.value = null
     vi.resetAllMocks()
     calls.list.mockResolvedValue([])
@@ -97,6 +105,96 @@ it('keeps downloads accessible when the placeholder service is offline', async (
     expect(view.get('a[href="/library"]').exists()).toBe(true)
     expect(view.text()).not.toContain('AI')
     expect(calls.invoke).not.toHaveBeenCalled()
+})
+
+it('scales short and narrow home cards with their contents while keeping buttons usable', async () => {
+    await page.viewport(1440, 1200)
+    ysumcAccount.value = {
+        account_id: 'height-check',
+        account_type: 'yggdrasil',
+        profile: { name: 'TestPlayer' },
+    } as MinecraftAccount
+    const view = await render()
+    await vi.waitFor(() =>
+        expect(view.get('[data-onboarding-id="ysumc-account"]').text()).toContain('TestPlayer'),
+    )
+    await view
+        .findAll('button')
+        .find((button) => button.text() === 'Customize home')!
+        .trigger('click')
+    await view.get('select').setValue('account')
+    await view.get('[data-size-input="height"]').setValue('640')
+    const panel = view.get('[data-widget="account"]')
+    const content = panel.get('[data-widget-content]').element as HTMLElement
+    const card = panel.get('[data-onboarding-id="ysumc-account"]').element as HTMLElement
+    await vi.waitFor(() => expect(card.getBoundingClientRect().height).toBeCloseTo(640, 0))
+    expect(card.getBoundingClientRect().bottom).toBeCloseTo(
+        content.getBoundingClientRect().bottom,
+        0,
+    )
+    expect(getComputedStyle(card).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+    if (import.meta.env.VITE_AXOLOTL_VISUAL_EVIDENCE)
+        await page.screenshot({
+            path: `${import.meta.env.VITE_AXOLOTL_VISUAL_EVIDENCE}/ysumc-account-height.png`,
+        })
+
+    const heading = card.querySelector('h2')!
+    const originalHeadingHeight = heading.getBoundingClientRect().height
+    const corner = panel.get('[data-resize="both"]').element.getBoundingClientRect()
+    // The content shrinks with the frame; resize handles stay large enough to grab.
+    await userEvent.dragAndDrop(panel.get('[data-resize="height"]').element, panel.element, {
+        targetPosition: { x: panel.element.getBoundingClientRect().width / 2, y: 160 },
+    })
+    expect(content.clientHeight).toBeLessThan(220)
+    await vi.waitFor(() =>
+        expect(heading.getBoundingClientRect().height).toBeLessThan(originalHeadingHeight * 0.7),
+    )
+    const lastButton = card.querySelector('button:last-child')!
+    expect(lastButton.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        content.getBoundingClientRect().bottom + 1,
+    )
+    expect(card.getBoundingClientRect().height).toBeCloseTo(content.clientHeight, 0)
+    expect(content.scrollHeight).toBeLessThanOrEqual(content.clientHeight + 1)
+    expect(content.scrollWidth).toBeLessThanOrEqual(content.clientWidth + 1)
+    expect(panel.get('[data-resize="both"]').element.getBoundingClientRect().width).toBe(
+        corner.width,
+    )
+    await userEvent.click(lastButton)
+    expect(openUrl).toHaveBeenCalled()
+
+    await view.get('[data-size-input="width"]').setValue('240')
+    await vi.waitFor(() => expect(card.getBoundingClientRect().width).toBeCloseTo(240, 0))
+    expect(heading.getBoundingClientRect().height).toBeLessThan(originalHeadingHeight * 0.7)
+    expect(lastButton.getBoundingClientRect().right).toBeLessThanOrEqual(
+        content.getBoundingClientRect().right + 1,
+    )
+    if (import.meta.env.VITE_AXOLOTL_VISUAL_EVIDENCE)
+        await page.screenshot({
+            path: `${import.meta.env.VITE_AXOLOTL_VISUAL_EVIDENCE}/ysumc-account-scaled.png`,
+        })
+
+    await view.get('[data-size-input="width"]').setValue('640')
+    await view
+        .findAll('button')
+        .find((button) => button.text() === 'Auto height')!
+        .trigger('click')
+    await vi.waitFor(() => expect(content.clientHeight).toBeGreaterThan(220))
+    expect(content.clientHeight).toBeLessThan(640)
+    expect(content.scrollHeight).toBe(content.clientHeight)
+    await vi.waitFor(() =>
+        expect(heading.getBoundingClientRect().height).toBeCloseTo(originalHeadingHeight, 0),
+    )
+
+    for (const id of ['welcome', 'maps', 'links', 'activities', 'catalog']) {
+        await view.get('select').setValue(id)
+        await view.get('[data-size-input="height"]').setValue('640')
+        const body = view.get(`[data-widget="${id}"] [data-widget-content]`).element as HTMLElement
+        await vi.waitFor(() =>
+            expect(body.firstElementChild!.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+                640,
+            ),
+        )
+    }
 })
 
 it('renders official packs without forcing a download, including narrow windows', async () => {
@@ -143,10 +241,49 @@ it('renders official packs without forcing a download, including narrow windows'
         })
     }
     await page.viewport(620, 1100)
-    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(620)
+    await vi.waitFor(() => expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(620))
     if (import.meta.env.VITE_AXOLOTL_VISUAL_EVIDENCE) {
         await page.screenshot({
             path: `${import.meta.env.VITE_AXOLOTL_VISUAL_EVIDENCE}/ysumc-launcher-narrow.png`,
+        })
+    }
+    await page.viewport(1280, 960)
+    await view
+        .findAll('button')
+        .find((item) => item.text() === 'Customize home')!
+        .trigger('click')
+    await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    )
+    const catalog = view.get('[data-widget="catalog"]')
+    const corner = catalog.get('[data-resize="both"]')
+    const rect = catalog.element.getBoundingClientRect()
+    const content = catalog.get('[data-widget-content]').element as HTMLElement
+    const height = content.getBoundingClientRect().height
+    const pointer = (type: string, x: number, y: number) =>
+        new PointerEvent(type, {
+            pointerId: 77,
+            isPrimary: true,
+            button: 0,
+            clientX: x,
+            clientY: y,
+            bubbles: true,
+        })
+    corner.element.dispatchEvent(pointer('pointerdown', rect.right, rect.bottom))
+    window.dispatchEvent(pointer('pointermove', rect.right - 240, rect.bottom + 180 - height))
+    window.dispatchEvent(pointer('pointerup', rect.right - 240, rect.bottom + 180 - height))
+    await vi.waitFor(() => expect(content.clientHeight).toBe(180))
+    expect(catalog.element.getBoundingClientRect().width).toBeLessThan(rect.width - 230)
+    await vi.waitFor(() =>
+        expect(content.scrollHeight).toBeLessThanOrEqual(content.clientHeight + 1),
+    )
+    const install = catalog.findAll('button').find((button) => button.text() === '安装整合包')!
+    expect(install.element.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        content.getBoundingClientRect().bottom + 1,
+    )
+    if (import.meta.env.VITE_AXOLOTL_VISUAL_EVIDENCE) {
+        await page.screenshot({
+            path: `${import.meta.env.VITE_AXOLOTL_VISUAL_EVIDENCE}/ysumc-home-resize.png`,
         })
     }
 })
@@ -423,5 +560,68 @@ it('displays verified rank and department below the selected character', async (
     expect(panel.text()).toContain('部长')
     expect(panel.text()).toContain('TestPlayer')
     ysumcAccount.value = null
-    await vi.waitFor(() => expect(panel.text()).not.toContain('技术部'))
+    await vi.waitFor(() =>
+        expect(view.get('[data-onboarding-id="ysumc-account"]').text()).not.toContain('技术部'),
+    )
 })
+
+for (const theme of ['light-mode', 'dark-mode']) {
+    it(`shows pinned partner cards first with readable tags in ${theme}`, async () => {
+        const own = {
+            spec: {
+                id: 'home',
+                name: 'Home instance',
+                revision: 1,
+                minecraft: { game_version: '1.21.1' },
+                pack: { kind: 'mrpack' },
+                tags: ['permanent', 'modded'],
+            },
+            action: 'create',
+        }
+        const peer = {
+            spec: {
+                ...own.spec,
+                id: 'sitmc:event',
+                name: 'Partner event',
+                pinned: true,
+                tags: ['event', 'minigame'],
+                source: { siteId: 'sitmc', name: 'SIT', domain: 'skin.sitmc.club', stale: false },
+            },
+            action: 'create',
+        }
+        calls.sync.mockResolvedValue({ instances: [own, peer], offline: false })
+        const view = await render()
+        document.documentElement.className = theme
+        await vi.waitFor(() => expect(view.text()).toContain('Partner event'))
+        const titles = view
+            .findAll('h3')
+            .filter((el) => el.text().includes('instance') || el.text().includes('Partner event'))
+        expect(titles.map((el) => el.text())).toEqual([
+            'EventMinigamePartner event',
+            'PermanentModdedHome instance',
+        ])
+        const badges = view.findAll('[data-instance-tag]')
+        expect(badges).toHaveLength(4)
+        const backgrounds = new Set<string>()
+        for (const badge of badges) {
+            const style = getComputedStyle(badge.element)
+            expect(style.color).not.toBe(style.backgroundColor)
+            expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+            backgrounds.add(style.backgroundColor)
+        }
+        expect(backgrounds.size).toBe(4)
+        await view.setProps({ partners: true })
+        expect(view.text()).toContain('Partner event')
+        expect(view.text()).not.toContain('Home instance')
+        peer.spec.pinned = false
+        calls.sync.mockResolvedValue({ instances: [own, peer], offline: false })
+        await view
+            .findAll('button')
+            .find((b) => b.text() === '刷新清单')!
+            .trigger('click')
+        await vi.waitFor(() => expect(calls.sync).toHaveBeenCalledTimes(2))
+        await view.setProps({ partners: false })
+        await vi.waitFor(() => expect(view.text()).not.toContain('Partner event'))
+        expect(view.text()).toContain('Home instance')
+    })
+}

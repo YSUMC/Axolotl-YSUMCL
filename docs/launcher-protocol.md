@@ -230,7 +230,7 @@ Windows 默认游戏资源目录为启动器 EXE 同级的 `data/`，其中包�
 - 经用户确认样本保存、共享与分析条款，已将原始 1.0.2 主程序和安装包提交至 Kaspersky OpenTIP，提交前再次核对了上述 SHA-256。[主程序报告](https://opentip.kaspersky.com/EADCB21992AA06374E86300BD0F3CBDD5F4C5C62C504F1DC55B69C1D1FFB9560/results)为 Clean，动态检测 0 项、可疑行为 0 项；[安装包报告](https://opentip.kaspersky.com/97B7DB798582173B07C485F89A1735BD2C37D57F3B5E1178AEF22E5EA6CCB4C4/results)也为 Clean，动态检测 0 项、低风险可疑行为 1 项、中高风险均 0 项。公开系统行为详情注明为示例而非真实数据，不能据此推断该低风险行为或原 PDM 告警的根因。两份报告截图保存在 `../releases/YSUMC-Launcher-1.0.2/Kaspersky-main-exe.png` 与 `Kaspersky-installer.png`。本次结果仅对应已提交的 1.0.2 文件，不是 1.0.3 的检测结果，也不等于完成实机复现或厂商人工撤销误报。
 
 
-## MUTMCL 品牌变体（界面预览阶段）
+## MUTMCL 品牌变体与原生平台接入
 
 两种启动器保留同一份安装、下载、实例、皮肤、云地图及更新实现。`brands/catalog.json` 是品牌入口；前端用 `VITE_LAUNCHER_BRAND` 选择，原生壳根据 Tauri identifier 初始化 `branding::BrandPolicy`。不要用 Cargo feature 或在 app-lib 中读取品牌构建环境变量，避免每次切换品牌重编核心库。Turbo 的前端缓存键包含品牌和配置文件。
 
@@ -239,20 +239,22 @@ Windows 默认游戏资源目录为启动器 EXE 同级的 `data/`，其中包�
 | identifier | net.ysumc.launcher | live.mutmc.launcher |
 | 深链 | ysumc | mutmcl |
 | 登录 | YSUMC Yggdrasil | 拥有 Java 版的 Microsoft 账号 |
-| 目录 | 本站 mc-interop、独立 friends 及原 manifest 补充配置 | `/api/launcher/mutmc/manifest` |
+| 目录 | 本站 mc-interop、独立 friends 及原 manifest 补充配置 | `https://op.mutmc.live/api/modpack/launcher/manifest` |
 | 友社页 | 显示 | 不注册路由、不显示导航 |
-| 更新、公告 | `/api/launcher/...` | `/api/launcher/mutmc/...` |
+| 更新、公告 | `/api/launcher/...` | `https://op.mutmc.live/api/modpack/launcher/...` |
 
-两种 identifier 分开账号、实例数据库和缓存。现有 `validate_ysumc_session` IPC 为兼容旧调用保留名称，其校验策略及官方整合包启动校验均由活动品牌决定；Microsoft 登录继续使用既有设备授权命令，不新增登录 IPC。MUTMCL 不接受离线或 Yggdrasil 账号通过登录门禁。更新下载地址与版本列表在原生层同样按品牌选取；更新公告缓存按品牌区分。
+两种 identifier 分开账号、实例数据库和缓存。现有 `validate_ysumc_session` IPC 为兼容旧调用保留名称，其校验策略及官方整合包启动校验均由活动品牌决定；Microsoft 登录继续使用既有设备授权命令，不新增登录 IPC。MUTMCL 不接受离线或 Yggdrasil 账号通过登录门禁。原生层通过官方 Minecraft 权益与档案接口核验 Java 正版授权，档案 UUID 必须匹配当前账号。服务端独立验证令牌并查询新平台玩家库绑定，不能仅凭客户端提交的 UUID 放行。更新下载地址与版本列表在原生层同样按品牌选取；公告、版本正文不保存在磁盘缓存，切换账号会清空并重新获取。
 
-### 皮肤站管理
+### MUTManagement 管理
 
-- 管理入口：`/admin/launcher/mutmc`，沿用 `web + authorize + role:admin`、CSRF 和既有上传/激活流程。新建实例通过该入口自动归属 MUTMCL，归属创建后不可修改。
-- 分发：`GET /api/launcher/mutmc/manifest`；下载：`GET /api/launcher/mutmc/packs/{id}/{revision}`。只发布 MUTMC 的已启用、当前版本、SHA-1 完整的 mrpack，其他品牌、停用记录、未激活历史版本不可通过该下载路由取回。
-- `distribution_brand` 向前新增到实例、公告和版本表，默认 ysumc，原有记录不迁移到 MUTMC。设置使用 `mutmc.` 前缀；MUTMC 不参与 YSUMC 的 mc-interop 聚合。
-- 既有公告和版本管理表单新增所属启动器选择。MUTMC 的 announcements、update/latest、update/releases、update/versions 和动态更新路由独立筛选；没有记录时公告/版本历史为空、更新返回 204。
+- 管理入口：新平台 `/modpack/launcher`，使用平台会话及 `modpack:publish` 权限。实例、公告、版本的接收范围是玩家库中的 canonical player ID；未绑定 UUID 的账号不能访问客户端内容。
+- 分发：`GET /api/modpack/launcher/manifest`；下载：`GET/HEAD /api/modpack/launcher/packs/{id}/{revision}`。客户端原生层只向品牌固定的 HTTPS API 发送 Minecraft 游戏访问令牌；仅当前启用、授权的包可下载，CDN 重定向不携带该令牌。
+- 懒人包构建页可选择目标实例，构建成功后发布；分发页也可导入或选择已有 mrpack。平台保存不可变包副本与持久发布回执，恢复旧包生成新修订。原 PHP 数据与管理权限不自动导入。
+- announcements、update/latest、update/releases、update/versions 和动态更新路由按正版玩家筛选；没有适用记录时公告/版本历史为空、更新返回 204。正式/测试更新通过 `X-MUTMC-Channel` 选择，下载前重新核对权限，继续验证既有更新签名。安装包直链不接收 Minecraft 令牌。
 - 云地图地址、服务器地址、游戏版本、加载器和开服日期沿用现有字段。在线人数仍由原生 Minecraft ping 查询，不在后台填写虚拟人数。
-- CurseForge 镜像/官方切换继续共用。MUTMC 官方备用请求走 `/api/launcher/mutmc/curseforge/{path}`，不向皮肤站发送 Microsoft token。该公共只读目录代理限定 Minecraft、路径/方法/参数/体积，30 次/分钟、缓存及上游超时；YSUMC 原有认证入口不变，API Key 只留在服务端。
+- CurseForge 镜像/官方切换继续共用。MUTMC 官方备用请求走 `/api/modpack/launcher/curseforge/{path}`。该公共只读目录代理限定路径/方法/参数/体积、30 次/分钟、并发及上游超时；API Key 通过后端 `MUTMCL_CURSEFORGE_API_KEY` 配置，玩家令牌不发送给 CurseForge。YSUMC 原有认证入口不变。
+
+`op.mutmc.live` 已与线上 `PUBLIC_ORIGIN` 核对。上述是源码接入；平台部署及新客户端安装包交付仍需分别执行。完整管理、API 和备份约定位于 MUTManagement 的 `docs/mutmcl-distribution.md`。
 
 ### 预览与构建
 
@@ -263,3 +265,84 @@ Windows 默认游戏资源目录为启动器 EXE 同级的 `data/`，其中包�
 原生启动时先从 Tauri 配置初始化品牌及包版本，再初始化日志和数据库；默认更新通道以实际安装包版本为准，因此 `1.0.5-beta.1` 使用 `live.mutmc.launcher/beta` 数据库。实例快捷方式使用 `mutmcl://` 和 MUT 图标，YSUMC 使用自己的协议和图标。启动本地验证程序时仍设置 `THESEUS_CONFIG_DIR` 隔离验证数据。后台代码需要单独部署，构建安装包不会发布后台或插入整合包记录。
 
 构建耗时分析：上次 1.0.5 Rust release 用时 35 分 24 秒，其中主程序约 31 分钟，只有两个本地 crate 重编。根因是发布脚本强制 `CARGO_PROFILE_RELEASE_LTO=true`，覆盖 Cargo 默认的 `lto=false`。浏览器预览无需 Cargo；可在后续实际打包时采集 `--timings` 并评估 Thin LTO，但需要同步调整本地和 CI 发布门槛及验证体积/性能。本轮不改优化等级、签名要求或 Cargo target 目录。
+
+
+## 实例展示：友社置顶与分类标签
+
+皮肤站「启动器 → 友站互联 → 友社实例展示」可逐项设置置顶与标签；本社实例在实例编辑页设置标签。标签允许多选或清空，不改变整合包修订号、安装内容及原有接收权限。
+
+| Wire ID | 中文 | 启动器颜色 |
+| --- | --- | --- |
+| `permanent` | 常驻 | 蓝 |
+| `event` | 活动 | 橙 |
+| `minigame` | 小游戏 | 绿 |
+| `modded` | 模组 | 紫 |
+
+- `/api/launcher/manifest` 的认证本站目录 `packs[]` 增加 `tags: string[]`；旧式 manifest 的 `instances[]` 同样支持标签。
+- `/api/launcher/friends`（含 interop 别名）的 `sites[].instances[]` 增加 `pinned: boolean` 与 `tags: string[]`，例如 `{"id":"sitmc:activity","pinned":true,"tags":["event","minigame"]}`。缺省为 `false`、`[]`，不改变 schema 1；旧客户端会忽略新增字段。
+- 后台通过 `PUT /admin/launcher/interop/peers/{siteId}/presentation` 提交 `instance_id`、`pinned`、`tags[]`。需本站 Web 登录、CSRF 和「友站互联」管理权限；实例必须存在于该友社当前有效清单。
+- 友社配置按本站友社记录 ID + 原实例 ID 存储，友社同步不会覆盖。禁用友社或远端撤回实例后停止展示；删除友社或更换其源地址会清除旧展示配置。
+- 首页同一实例区域先显示置顶的有效友社实例，再显示本站实例；友社页仍展示完整友社清单。取消置顶后从首页移除，不删除已安装实例。多个置顶项沿用清单的稳定顺序。
+- 标签显示在首页、友社页、已安装实例卡片的名字前。刷新清单后更新，无需重装游戏；本地实例卡片使用已有清单缓存读取标签，不新建桌面数据库表。
+- MUTMCL 共用标签渲染和解析，其独立插件的 `/api/launcher/mutmc/manifest` 也输出 `instances[].tags`，仍不增加友社页。
+
+数据库升级为新增本站实例 `tags` 列、`sitmc_launcher_peer_presentation` 表，保留已有实例与存档。客户端需使用包含此功能的新构建；本节不代表已打包或上线。
+
+## 1.2.0 首页、页面与活动配置
+
+YSUMC 皮肤站管理入口为 `/admin/launcher/experience`（启动器管理 → 页面与活动），GET 读取、POST 保存。沿用登录、CSRF 和后台授权；权限项为 `ysumc_experience`，读权限不允许保存。保存携带当前 `revision`，其他管理员先保存后，旧表单会提示刷新而不会覆盖新配置。配置存入既有设置表的 `experience_v1`，无需新增桌面数据库迁移。
+
+认证清单 `/api/launcher/manifest` 增加可选 `experience` 对象。旧启动器忽略该字段；新启动器兼容未配置的服务器，所有内置入口默认可见，旧 `cloud_map_url` 作为第一张地图。首次保存新配置后，即使地图清单为空，也不重新恢复旧地图。
+
+```json
+{
+  "experience": {
+    "schema": 1,
+    "navigation": {
+      "home": true, "partners": true, "skins": true, "library": true,
+      "discover": true, "screenshots": true, "maps": true, "activities": true,
+      "create": true, "settings": true
+    },
+    "pages": [
+      {"id": "survival-map", "kind": "map", "title": "生存服地图", "url": "https://map.example.com/"},
+      {"id": "club-wiki", "kind": "website", "title": "社团百科", "url": "https://wiki.example.com/"}
+    ],
+    "activities": [
+      {
+        "id": "weekly-game", "kind": "event", "title": "周常小游戏",
+        "description": "提前安装活动整合包，准时集合。", "location": "活动服务器",
+        "starts_at": "2026-11-08T12:00:00+00:00", "ends_at": "2026-11-08T14:00:00+00:00",
+        "url": "https://example.com/activity"
+      }
+    ]
+  }
+}
+```
+
+- `navigation` 控制主要侧栏入口，不是实例内部所有子页签，也不改变已有访问权限。关闭地图或活动时，对应首页部件同时隐藏。设置隐藏后仍可由管理员在后台恢复。用户自己的隐藏设置也继续生效。
+- `pages` 最多 32 项，ID 稳定且唯一。`map` 集中在“在线地图”内切换，`website` 每项生成独立侧栏入口 `/web/:pageId`。仅接受不含账号密码的 HTTPS 地址；远端 iframe 无原生 IPC 权限，不能控制顶层导航。目标站必须允许嵌入；禁止嵌入的网站可通过“在浏览器打开”访问。
+- `activities` 最多 100 项，类型为 `announcement`、`event`、`checkin`。活动与线下打卡需填写开始时间，结束不能早于开始。后台按北京时间填写，API 传 UTC，客户端标明 UTC+8。这里的“打卡”是排期展示及详情链接，不采集定位、不记录签到或发放权限。
+- 后台的 `enabled` 控制发布，关闭的条目不下发；`revision`、后台发布开关和受众字段不发到客户端。原有云端公告同时出现在活动页，保留已读状态和原有公告中心。
+- 主窗口启动、每 60 秒和重新获得焦点（距离上次刷新至少 30 秒）读取配置；手动刷新也可立即更新。切换账号清空内存中的配置和公告，丢弃旧账号尚未返回的请求。获取失败保留当前会话已加载内容并提示，不把权限相关配置保存到公共浏览器缓存。
+- 首页部件可拖动到指定位置，可调整宽高和隐藏，也可添加最多 32 个自定义 HTTPS 链接。布局和链接按品牌与账号保存在本机。恢复默认布局会保留链接。
+
+共享客户端按品牌的清单地址读取相同结构。旧 MUTMC PHP 插件也提供 `/admin/launcher/mutmc/experience`、独立 `mutmc.experience_v1` 和 `mutmc_experience` 权限；该入口仅影响旧 PHP 分发地址。当前 MUTManagement 平台不是此皮肤站插件，若为其启用云端控制，需要该平台的清单输出相同结构。本轮不切换 MUTMCL 现有分发地址。
+
+## 1.2.0 自定义资源目录
+
+实例“内容”页的类型筛选后提供 `+`，可命名并添加相对游戏目录的快捷入口，例如 `schematics`、`config/ysm/models`、`saves/世界名/schematics`。不按文件扩展名限制资源，后续新模组目录无需新增启动器类型。最多 32 个入口，按品牌和实例在本地保存；删除入口不会删除文件。
+
+| IPC（instance 插件） | 输入 | 行为 |
+| --- | --- | --- |
+| `instance_browse_resources` | `instanceId`, `relative` | 只读列出实际游戏目录内的文件，返回 root、path、exists、truncated、entries；最多 10000 条 |
+| `instance_read_resource_text` | `instanceId`, `relative` | 只读预览不超过 1 MiB 的 UTF-8 文本，不执行文件 |
+| `instance_import_resource_files` | `instanceId`, `relative`, `sources` | 确认后复制 1～256 个本机文件，返回 copied、skipped、failed 文件名 |
+| `instance_change_blueprint` | `instanceId`, `relative`, `newName` | 在原目录重命名蓝图，传入 `null` 时移入实例内的回收目录 |
+
+实例中存在 `schematics` 目录时，启动器显示蓝图页签，可预览机械动力的 `.nbt` 文件。重命名仅接受以 `.nbt` 结尾的单个文件名，同名文件不会被覆盖。移除的文件保存在 `.launcher-blueprint-trash/<UUID>/`，可从这里手动恢复。
+
+自定义目录浏览窗接收系统拖入或“选择文件”，确认框明确显示目标游戏/存档相对路径。复制保留源文件、同名跳过、失败项单独报告；不覆盖存档、不导入文件夹。完整“浏览游戏目录”为只读，不接收导入。路径解析以实例实际目录（包含关联目录及目录覆盖）为根，拒绝越界、符号链接、Windows 重解析点及特殊设备路径；需要的子目录仅在确认复制时创建。导入沿用实例维护锁，避免与卸载/备份竞争。官方实例的 `mods` 写保护在原生层继续执行。
+
+新 IPC 已加入运行时 handler、build.rs 命令清单及原有主窗口 `instance:default` 权限；没有向远端网页开放这些能力。目录浏览打开时接管原生文件拖入，避免同时触发通用模组安装队列。
+
+首次引导保持简短：首页补充一次“自定义首页”说明，实例引导介绍 `+` 和只读浏览，不自动打开导入弹窗。在线地图和活动使用就地说明与空态，不增加强制教程。管理端配置、客户端构建和生产部署仍是分别执行的步骤。

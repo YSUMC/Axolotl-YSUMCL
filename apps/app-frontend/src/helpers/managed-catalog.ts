@@ -1,6 +1,16 @@
 import type { ManagedInstanceAction, ManagedInstanceSpec, ManagedServerSpec } from './managed'
 
 export function groupManagedActions(actions: ManagedInstanceAction[], peers: boolean) {
+    if (!peers) {
+        const pinned = actions.filter(
+            (action) => action.spec.source && action.spec.pinned && action.action !== 'retired',
+        )
+        const own = actions.filter((action) => !action.spec.source)
+        const home = [...pinned, ...own]
+        return home.length
+            ? [{ id: 'home', name: 'YSUMC', description: '', domain: '', actions: home }]
+            : []
+    }
     const groups = new Map<
         string,
         {

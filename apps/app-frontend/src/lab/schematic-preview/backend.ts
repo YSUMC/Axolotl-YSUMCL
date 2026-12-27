@@ -36,7 +36,7 @@ export type SchematicPreviewManifest = {
     fileName: string
     sourcePath: string
     sourceInstanceId?: string
-    format: 'litematic' | 'schem_v2' | 'schem_v3'
+    format: 'litematic' | 'schem_v2' | 'schem_v3' | 'vanilla_structure'
     formatVersion: number
     dataVersion?: number
     name?: string

@@ -427,6 +427,7 @@ import relativeTime from 'dayjs/plugin/relativeTime'
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { blueprintMessages } from '@/components/instance/blueprint-messages'
 import ContextMenu from '@/components/ui/ContextMenu.vue'
 import ExportModal from '@/components/ui/ExportModal.vue'
 import InstanceIcon from '@/components/ui/InstanceIcon.vue'
@@ -442,6 +443,7 @@ import { useNetworkStatus } from '@/composables/useNetworkStatus'
 import { postUpgradeNoticeQueryKey, usePostUpgradeNotice } from '@/composables/usePostUpgradeNotice'
 import { useSymlinkWarningDismiss } from '@/composables/useSymlinkWarningDismiss'
 import { trackEvent } from '@/helpers/analytics'
+import { browseBlueprintDirectory } from '@/helpers/blueprints'
 import { get_project_v3 } from '@/helpers/cache.js'
 import { instance_listener, process_listener } from '@/helpers/events'
 import {
@@ -762,12 +764,52 @@ const hideInstanceTabs = computed(() =>
     displayedInstanceRoute.value.matched.some((record) => record.meta.hideInstanceTabs === true),
 )
 const isStudioMode = computed(() => displayedInstanceRoute.value.name === 'FileStudio')
+const blueprintFolderExists = ref(false)
+let blueprintFolderRequest = 0
+async function refreshBlueprintFolder() {
+    const id = instance.value?.id,
+        request = ++blueprintFolderRequest
+    if (!id) {
+        blueprintFolderExists.value = false
+        return
+    }
+    try {
+        const folder = await browseBlueprintDirectory(id)
+        if (request === blueprintFolderRequest && instance.value?.id === id)
+            blueprintFolderExists.value = folder.exists
+    } catch {
+        if (request === blueprintFolderRequest) blueprintFolderExists.value = false
+    }
+}
+watch(
+    () => instance.value?.id,
+    () => {
+        blueprintFolderExists.value = false
+        void refreshBlueprintFolder()
+    },
+    { immediate: true },
+)
+watch(() => displayedInstanceRoute.value.fullPath, refreshBlueprintFolder)
+window.addEventListener('focus', refreshBlueprintFolder)
+onUnmounted(() => {
+    blueprintFolderRequest++
+    window.removeEventListener('focus', refreshBlueprintFolder)
+})
 const tabs = computed(() => [
     {
         label: formatMessage(messages.contentTab),
         href: `${basePath.value}`,
         icon: BoxesIcon,
     },
+    ...(blueprintFolderExists.value
+        ? [
+              {
+                  label: formatMessage(blueprintMessages.title),
+                  href: `${basePath.value}/blueprints`,
+                  icon: BoxesIcon,
+              },
+          ]
+        : []),
     {
         label: formatMessage(messages.filesTab),
         href: `${basePath.value}/files`,

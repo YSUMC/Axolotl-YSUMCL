@@ -52,6 +52,7 @@ const emit = defineEmits<{
                     props.filterCounts[option.id] ?? 0
                 }}</span>
             </button>
+            <slot />
         </div>
     </div>
 </template>

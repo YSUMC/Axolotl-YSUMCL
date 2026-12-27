@@ -108,6 +108,12 @@ export const instanceRoutes: RouteRecordRaw[] = [
                 },
             },
             {
+                path: 'blueprints',
+                name: 'InstanceBlueprints',
+                component: () => import('@/pages/instance/Blueprints.vue'),
+                meta: { useRootContext: true, breadcrumb: [{ name: 'Create blueprints' }] },
+            },
+            {
                 path: 'files',
                 name: 'Files',
                 component: () => import('@/pages/instance/Files.vue'),

@@ -40,6 +40,10 @@ export async function acceptYsumcSession(account: MinecraftAccount) {
     if (!isYsumcAccount(account))
         throw new Error(isMutmc ? '请使用 Microsoft 正版账号登录。' : '请使用 YSUMC 账号登录。')
     await set_default_user(account.account_id)
+    if (isMutmc) {
+        const verified = await invoke<string | null>('plugin:auth|validate_ysumc_session')
+        if (verified !== account.account_id) throw new Error('正版账号验证失败，请重新登录。')
+    }
     generation++
     ysumcAccount.value = account
     ysumcSessionChecked.value = true

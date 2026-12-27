@@ -14,6 +14,7 @@ const calls = vi.hoisted(() => ({
     logs: vi.fn(),
     prepare: vi.fn(),
     cancel: vi.fn(),
+    simulateAiBrand: true,
     enabled: true,
     chinese: false,
     process: undefined as
@@ -25,6 +26,24 @@ const calls = vi.hoisted(() => ({
               crashed?: boolean
           }) => void),
 }))
+
+// Exercise the shared analysis UI without enabling AI in the shipping launcher.
+vi.mock('@/config', async (importOriginal) => {
+    const config = await importOriginal<typeof import('@/config')>()
+    const { capabilities } = config.AxolotlBrandConfig
+    return {
+        ...config,
+        AxolotlBrandConfig: {
+            ...config.AxolotlBrandConfig,
+            capabilities: {
+                ...capabilities,
+                get ai() {
+                    return calls.simulateAiBrand || capabilities.ai
+                },
+            },
+        },
+    }
+})
 
 vi.mock('@modrinth/ui', async () => ({
     defineMessages: (messages: unknown) => messages,
@@ -149,12 +168,12 @@ afterEach(() => {
     cleanup.splice(0).forEach((dispose) => dispose())
     vi.restoreAllMocks()
     vi.clearAllMocks()
+    calls.simulateAiBrand = true
     calls.enabled = true
     calls.chinese = false
 })
 
-it('offers configuration instead of a missing analyze button and keeps source changes local to this run', async () => {
-    calls.enabled = false
+async function showCrash() {
     calls.logs.mockResolvedValue([])
     const router = createRouter({
         history: createMemoryHistory(),
@@ -173,6 +192,20 @@ it('offers configuration instead of a missing analyze button and keeps source ch
         instance_id: 'unconfigured',
         instance_name: 'Test',
     })
+    return { wrapper, router }
+}
+
+it('shows the crash report without analysis controls for the shipping brand', async () => {
+    calls.simulateAiBrand = false
+    const { wrapper } = await showCrash()
+    expect(wrapper.get('.crash-modal-sidebar h2').text()).not.toBe('')
+    expect(wrapper.find('[data-testid="crash-analysis-controls"]').exists()).toBe(false)
+    expect(calls.prepare).not.toHaveBeenCalled()
+})
+
+it('offers configuration instead of a missing analyze button and keeps source changes local to this run', async () => {
+    calls.enabled = false
+    const { wrapper, router } = await showCrash()
     const controls = wrapper.get('[data-testid="crash-analysis-controls"]')
     expect(controls.text()).toContain('Configure analysis')
     await controls

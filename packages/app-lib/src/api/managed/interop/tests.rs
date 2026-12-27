@@ -564,3 +564,36 @@ fn audience_catalog_never_reintroduces_restricted_home_entries_from_public_cache
             .is_empty()
     );
 }
+
+#[test]
+fn presentation_metadata_survives_catalogs_without_changing_install_identity() {
+    let mut input = friends_document();
+    input["sites"][0]["instances"][0]["pinned"] = json!(true);
+    input["sites"][0]["instances"][0]["tags"] =
+        json!(["minigame", "event", "event", "unknown", 42]);
+    let catalog = parse_friends(&input.to_string()).unwrap();
+    let peer = &catalog.instances[0];
+    assert!(peer.pinned);
+    assert_eq!(peer.tags, ["event", "minigame"]);
+    assert_eq!(peer.id, "sitmc:survival");
+    assert_eq!(peer.revision, 12);
+    assert!(!catalog.instances[1].pinned);
+    assert!(catalog.instances[1].tags.is_empty());
+    let snapshot: ManagedManifest =
+        serde_json::from_str(&serde_json::to_string(&catalog).unwrap())
+            .unwrap();
+    assert_eq!(snapshot.instances[0].tags, peer.tags);
+    assert!(snapshot.instances[0].pinned);
+    let mut home = document();
+    home["packs"][0]["tags"] = json!(["permanent", "modded"]);
+    assert_eq!(
+        parse(&home.to_string()).unwrap().instances[0].tags,
+        ["permanent", "modded"]
+    );
+    for invalid in [json!(null), json!("event"), json!({"event":true})] {
+        home["packs"][0]["tags"] = invalid;
+        let parsed = parse(&home.to_string()).unwrap();
+        assert_eq!(parsed.instances.len(), 2);
+        assert!(parsed.instances[0].tags.is_empty());
+    }
+}

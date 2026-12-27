@@ -2157,7 +2157,7 @@ pub(crate) async fn add_project_from_path(
                 .to_string_lossy()
                 .to_string()
                 + ".zip";
-            add_project_bytes(
+            add_local_project_bytes(
                 instance_id,
                 &file_name,
                 bytes,
@@ -2174,7 +2174,7 @@ pub(crate) async fn add_project_from_path(
                 .unwrap_or_default()
                 .to_string_lossy()
                 .to_string();
-            add_project_bytes(
+            add_local_project_bytes(
                 instance_id,
                 &file_name,
                 Bytes::from(file),
@@ -2195,7 +2195,7 @@ pub(crate) async fn add_project_from_path(
         .to_string_lossy()
         .to_string();
 
-    add_project_bytes(
+    add_local_project_bytes(
         instance_id,
         &file_name,
         Bytes::from(file),
@@ -2411,6 +2411,39 @@ fn sanitize_file_name(file_name: &str) -> String {
     } else {
         name
     }
+}
+
+async fn add_local_project_bytes(
+    instance_id: &str,
+    file_name: &str,
+    bytes: Bytes,
+    hash: Option<&str>,
+    project_type: Option<ProjectType>,
+    source_kind: ContentSourceKind,
+    state: &State,
+) -> crate::Result<String> {
+    let kind = match project_type {
+        Some(kind) => kind,
+        None => infer_project_type(&bytes)?,
+    };
+    if !matches!(
+        kind,
+        ProjectType::ResourcePack
+            | ProjectType::ShaderPack
+            | ProjectType::Schematic
+    ) {
+        crate::managed::ensure_content_editable(instance_id).await?;
+    }
+    add_project_bytes(
+        instance_id,
+        file_name,
+        bytes,
+        hash,
+        Some(kind),
+        source_kind,
+        state,
+    )
+    .await
 }
 
 pub(crate) async fn add_project_bytes(

@@ -10,6 +10,7 @@ import type {
     BatchDropItem,
     BatchDropPhase,
     ClassificationResult,
+    FileDropProvider,
     SymlinkMethodChoice,
 } from '@modrinth/ui'
 import { useDebugLogger, useGlobalDrop, useInstanceContext, useVIntl } from '@modrinth/ui'
@@ -110,7 +111,7 @@ export interface DropImportOptions {
     /** Content install provider functions */
     contentInstall: ContentInstallContext
     /** File drop handler from providers */
-    fileDrop: (paths: string[]) => void
+    fileDrop: FileDropProvider
     /** Whether currently on skins page */
     onSkinsPage: ComputedRef<boolean>
     /** Whether currently on schematic workshop page */

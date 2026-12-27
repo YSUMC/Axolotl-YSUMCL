@@ -91,7 +91,7 @@ html
     padding: clamp(1.5rem, 3vw, 3rem);
 }
 
-.ysumc-portal > .ysumc-brand-panel {
+.ysumc-brand-panel {
     background: #3b3b3b;
     color: #f1f1f1;
     display: flex;
@@ -188,7 +188,7 @@ html.dark-mode body {
     --color-accent-contrast: #143737;
     --color-link: #8fe1e1;
 }
-.ysumc-portal > .ysumc-brand-panel.is-signed-in {
+.ysumc-brand-panel.is-signed-in {
     background: #1f296a;
     --surface-2: #293878;
     --surface-3: #35458b;
