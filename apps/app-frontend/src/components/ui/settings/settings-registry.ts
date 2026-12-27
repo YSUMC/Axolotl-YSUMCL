@@ -20,6 +20,8 @@ import {
 import { commonMessages, defineMessages, type MessageDescriptor } from '@modrinth/ui'
 import { type Component, defineAsyncComponent } from 'vue'
 
+import { isMutmc } from '@/branding'
+
 import {
     getVisibleSettingsCategoryDefinitions,
     type SettingsCategoryDefinition,
@@ -119,7 +121,9 @@ export const settingsCategories: SettingsCategory[] = settingsCategoryDefinition
     (definition) => ({
         ...definition,
         ...categoryContent[definition.id],
-        entries: settingsSearchEntries.filter((entry) => entry.categoryId === definition.id),
+        entries: settingsSearchEntries.filter(
+            (entry) => entry.categoryId === definition.id && (!entry.ysumcOnly || !isMutmc),
+        ),
     }),
 )
 

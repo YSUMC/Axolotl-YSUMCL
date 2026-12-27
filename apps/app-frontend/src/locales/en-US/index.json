@@ -248,6 +248,150 @@
     "app.navigation.partners": {
         "message": "Partner clubs"
     },
+    "app.navigation.voice-lobby": {
+        "message": "Voice lobby"
+    },
+    "ysumc.voice-lobby.lyrics.web": {
+        "message": "Web"
+    },
+    "ysumc.voice-lobby.lyrics.desktop": {
+        "message": "Desktop"
+    },
+    "ysumc.voice-lobby.lyrics.settings": {
+        "message": "Lyric settings"
+    },
+    "ysumc.voice-lobby.lyrics.lock": {
+        "message": "Lock and click through"
+    },
+    "ysumc.voice-lobby.lyrics.close": {
+        "message": "Close lyrics"
+    },
+    "ysumc.voice-lobby.lyrics.bigger": {
+        "message": "Increase font size"
+    },
+    "ysumc.voice-lobby.lyrics.smaller": {
+        "message": "Decrease font size"
+    },
+    "ysumc.voice-lobby.lyrics.font": {
+        "message": "Font"
+    },
+    "ysumc.voice-lobby.lyrics.sans": {
+        "message": "Sans"
+    },
+    "ysumc.voice-lobby.lyrics.serif": {
+        "message": "Serif"
+    },
+    "ysumc.voice-lobby.lyrics.rounded": {
+        "message": "Round"
+    },
+    "ysumc.voice-lobby.lyrics.color": {
+        "message": "Color"
+    },
+    "ysumc.voice-lobby.lyrics.opacity": {
+        "message": "Opacity"
+    },
+    "ysumc.voice-lobby.lyrics.blur": {
+        "message": "Background blur"
+    },
+    "ysumc.voice-lobby.lyrics.off": {
+        "message": "Off"
+    },
+    "ysumc.voice-lobby.lyrics.light": {
+        "message": "Light"
+    },
+    "ysumc.voice-lobby.lyrics.strong": {
+        "message": "Strong"
+    },
+    "ysumc.voice-lobby.lyrics.shadow": {
+        "message": "Text shadow"
+    },
+    "ysumc.voice-lobby.lyrics.stroke": {
+        "message": "Outline"
+    },
+    "ysumc.voice-lobby.lyrics.bilingual": {
+        "message": "Show translation"
+    },
+    "ysumc.voice-lobby.lyrics.size": {
+        "message": "Font size"
+    },
+    "ysumc.voice-lobby.lyrics.dual": {
+        "message": "Two lines"
+    },
+    "ysumc.voice-lobby.lyrics.single": {
+        "message": "One line"
+    },
+    "ysumc.voice-lobby.lyrics.drag": {
+        "message": "Drag to move lyrics"
+    },
+    "ysumc.voice-lobby.lyrics.reset": {
+        "message": "Reset"
+    },
+    "ysumc.voice-lobby.lyrics.idle": {
+        "message": "Waiting for music"
+    },
+    "ysumc.voice-lobby.connected": {
+        "message": "Voice lobby · Connected"
+    },
+    "ysumc.voice-lobby.muted": {
+        "message": "Voice lobby · Microphone muted"
+    },
+    "ysumc.voice-lobby.unknown": {
+        "message": "Voice lobby · Connection status unavailable"
+    },
+    "ysumc.voice-lobby.background": {
+        "message": "Voice lobby is open in the background"
+    },
+    "ysumc.voice-lobby.keep-alive": {
+        "message": "Voice chat stays connected when you switch pages."
+    },
+    "ysumc.voice-lobby.overlay": {
+        "message": "Voice overlay"
+    },
+    "ysumc.voice-lobby.overlay.off": {
+        "message": "Off"
+    },
+    "ysumc.voice-lobby.overlay.channel": {
+        "message": "Channel peers"
+    },
+    "ysumc.voice-lobby.overlay.speakers": {
+        "message": "Speakers only"
+    },
+    "ysumc.voice-lobby.overlay.settings": {
+        "message": "Overlay settings"
+    },
+    "ysumc.voice-lobby.overlay.hide-self": {
+        "message": "Hide myself"
+    },
+    "ysumc.voice-lobby.overlay.hide-bot": {
+        "message": "Hide music bot"
+    },
+    "ysumc.voice-lobby.overlay.position": {
+        "message": "Overlay position"
+    },
+    "ysumc.voice-lobby.overlay.position-hint": {
+        "message": "Click, drag or use the arrow keys to move the overlay."
+    },
+    "ysumc.voice-lobby.lightweight.launch-description": {
+        "message": "Hides the launcher and frees memory after Minecraft starts. Restore it from the system tray."
+    },
+    "ysumc.voice-lobby.lightweight.title": {
+        "message": "Stay connected to voice chat in lightweight mode"
+    },
+    "ysumc.voice-lobby.lightweight.description": {
+        "message": "Keeps your call, voice overlay and desktop lyrics running in the background. Uses more memory during calls."
+    },
+    "ysumc.voice-lobby.overlay.hint": {
+        "message": "The voice overlay stays on your primary display when you switch apps."
+    },
+    "ysumc.voice-lobby.overlay.unavailable": {
+        "message": "Overlay unavailable. Refresh the lobby to reconnect."
+    },
+    "ysumc.voice-lobby.close": {
+        "message": "Close lobby"
+    },
+    "ysumc.voice-lobby.unavailable": {
+        "message": "Could not open the voice lobby. Try again or open it in your browser."
+    },
     "ysumc.partners.title": {
         "message": "Partner club servers and modpacks"
     },

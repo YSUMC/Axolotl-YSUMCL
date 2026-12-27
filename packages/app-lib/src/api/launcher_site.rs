@@ -39,6 +39,62 @@ pub async fn account_scope() -> crate::Result<Option<String>> {
     Ok(credentials().await?.map(|account| account.account_id()))
 }
 
+fn voice_server_id(nonce: &str) -> Option<String> {
+    if nonce.len() != 30 || !nonce.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    // The gateway cannot choose an arbitrary game server to join.
+    Some(format!("ysumc-vc-{nonce}"))
+}
+
+/// Only the pinned session server receives the game access token.
+pub async fn join_voice(
+    expected_account: &str,
+    nonce: &str,
+) -> crate::Result<bool> {
+    if crate::branding::active().id != "ysumc" {
+        return Ok(false);
+    }
+    let Some(server_id) = voice_server_id(nonce) else {
+        return Ok(false);
+    };
+    let Some(mut account) = credentials().await? else {
+        return Ok(false);
+    };
+    if account.account_id() != expected_account {
+        return Ok(false);
+    }
+    let state = State::get().await?;
+    account.refresh_inner(&state.pool, false).await?;
+    if account_scope().await?.as_deref() != Some(expected_account) {
+        return Ok(false);
+    }
+    let response = reqwest::Client::builder()
+        .https_only(true)
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(Duration::from_secs(5))
+        .build()?
+        .post(format!(
+            "{}/sessionserver/session/minecraft/join",
+            crate::ysumc::YGGDRASIL_API_ROOT
+        ))
+        .json(&serde_json::json!({
+            "accessToken": account.access_token,
+            "selectedProfile": account.offline_profile.id.simple().to_string(),
+            "serverId": server_id,
+        }))
+        .send()
+        .await?;
+    if response.status() != reqwest::StatusCode::NO_CONTENT {
+        tracing::warn!(
+            status = response.status().as_u16(),
+            "Voice lobby join rejected"
+        );
+        return Ok(false);
+    }
+    Ok(account_scope().await?.as_deref() == Some(expected_account))
+}
+
 async fn credentials() -> crate::Result<Option<Credentials>> {
     let state = State::get().await?;
     Ok(Credentials::get_active_without_refresh(&state.pool)
@@ -281,6 +337,18 @@ pub(crate) async fn pack_download(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn voice_challenges_only_authorize_voice_server_ids() {
+        assert_eq!(
+            voice_server_id(&"a".repeat(30)),
+            Some(format!("ysumc-vc-{}", "a".repeat(30)))
+        );
+        for bad in ["", "game-server", &"a".repeat(31), &"x".repeat(30)] {
+            assert_eq!(voice_server_id(bad), None);
+        }
+    }
+
     #[test]
     fn credentials_are_only_sent_to_the_pinned_https_api() {
         assert!(is_api_url("https://skin.ysumc.net/api/launcher/identity"));

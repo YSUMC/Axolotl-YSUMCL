@@ -3,7 +3,9 @@ import { defineMessages, StyledInput, Toggle, useVIntl } from '@modrinth/ui'
 import { platform } from '@tauri-apps/plugin-os'
 import { ref, watch } from 'vue'
 
+import { isMutmc } from '@/branding'
 import EnvironmentVariablesInput from '@/components/ui/EnvironmentVariablesInput.vue'
+import { keepVoiceInLightweight } from '@/composables/useLightweightMode'
 import { get, update } from '@/helpers/settings.ts'
 import { createSettingsPatchSaver } from '@/helpers/settings-patch'
 
@@ -131,6 +133,20 @@ const messages = defineMessages({
         id: 'app.appearance-settings.lightweight-mode.description',
         defaultMessage:
             'Closes the launcher webview after Minecraft starts to reduce memory use. Restore it from the system tray.',
+    },
+    lightweightDescription: {
+        id: 'ysumc.voice-lobby.lightweight.launch-description',
+        defaultMessage:
+            'Hides the launcher and frees memory after Minecraft starts. Restore it from the system tray.',
+    },
+    keepVoice: {
+        id: 'ysumc.voice-lobby.lightweight.title',
+        defaultMessage: 'Stay connected to voice chat in lightweight mode',
+    },
+    keepVoiceDescription: {
+        id: 'ysumc.voice-lobby.lightweight.description',
+        defaultMessage:
+            'Keeps your call, voice overlay and desktop lyrics running in the background. Uses more memory during calls.',
     },
     minimizeLauncher: {
         id: 'app.appearance-settings.minimize-launcher.title',
@@ -348,7 +364,11 @@ watch(
                     </span>
                 </template>
                 <template #description>{{
-                    formatMessage(messages.lightweightModeDescription)
+                    formatMessage(
+                        isMutmc
+                            ? messages.lightweightModeDescription
+                            : messages.lightweightDescription,
+                    )
                 }}</template>
                 <template #control>
                     <Toggle
@@ -361,6 +381,20 @@ watch(
                             }
                         "
                     />
+                </template>
+            </SettingsRow>
+            <SettingsRow v-if="!isMutmc">
+                <template #label>
+                    <label
+                        id="settings-target-launch-keep-voice"
+                        for="keep-voice-in-lightweight"
+                        tabindex="-1"
+                        >{{ formatMessage(messages.keepVoice) }}</label
+                    >
+                </template>
+                <template #description>{{ formatMessage(messages.keepVoiceDescription) }}</template>
+                <template #control>
+                    <Toggle id="keep-voice-in-lightweight" v-model="keepVoiceInLightweight" />
                 </template>
             </SettingsRow>
             <SettingsRow>

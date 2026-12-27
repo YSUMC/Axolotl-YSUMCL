@@ -50,6 +50,7 @@ import {
 } from '@/components/instance/studio/useStudioDocuments'
 import { type StudioTreeNode, useStudioTree } from '@/components/instance/studio/useStudioTree'
 import { useStudioWatcher } from '@/components/instance/studio/useStudioWatcher'
+import { protectLightweightDraft } from '@/composables/useLightweightMode'
 import type { ServerView } from '@/composables/useServers'
 import { get_full_path } from '@/helpers/instance'
 import {
@@ -202,6 +203,10 @@ const {
             type: 'error',
         })
     },
+)
+
+protectLightweightDraft(
+    () => hasAnyUnsavedChanges.value || documents.value.some((file) => file.saving),
 )
 
 const {

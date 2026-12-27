@@ -9,17 +9,24 @@ const backend = vi.hoisted(() => ({
     getPlan: vi.fn(),
     discard: vi.fn(),
     replace: vi.fn(),
+    protect: vi.fn<(hasDraft: () => boolean) => void>(),
     parked: false,
 }))
+vi.mock('@/composables/useLightweightMode', () => ({
+    protectLightweightDraft: backend.protect,
+}))
 vi.mock('@/helpers/instance-upgrade', () => ({
+    execute_instance_upgrade: vi.fn(),
     get_instance_upgrade_plan: backend.getPlan,
     discard_instance_upgrade_plan: backend.discard,
 }))
-vi.mock('./install-job', () => ({
+vi.mock('@/pages/instance/upgrade/install-job', () => ({
     recoverInstanceUpgradeJob: async () => null,
     isRecoverableUpgradeStatus: () => false,
 }))
-vi.mock('./UpgradeFlowFloatingBar.vue', () => ({ default: { render: () => null } }))
+vi.mock('@/pages/instance/upgrade/UpgradeFlowFloatingBar.vue', () => ({
+    default: { render: () => null },
+}))
 vi.mock('@/store/navigation-return', () => ({
     restoreUpgradeFlow: (_id: string, _path: string, hydrate: (snapshot: unknown) => void) => {
         const snapshot = { plan: { id: 'cached-plan' } }
@@ -29,7 +36,7 @@ vi.mock('@/store/navigation-return', () => ({
     peekUpgradeFlow: () => (backend.parked ? { plan: { id: 'cached-plan' } } : null),
     parkUpgradeFlow: () => {},
 }))
-vi.mock('./flow', async () => {
+vi.mock('@/pages/instance/upgrade/flow', async () => {
     const { ref } = await import('vue')
     return {
         provideInstanceUpgradeFlow: () => {
@@ -57,9 +64,10 @@ vi.mock('./flow', async () => {
         attachUpgradeJobToFlow: () => {},
     }
 })
-vi.mock('vue-router', async () => {
+vi.mock('vue-router', async (importOriginal) => {
     const { defineComponent, h } = await import('vue')
     return {
+        ...(await importOriginal<typeof import('vue-router')>()),
         RouterView: defineComponent({ setup: () => () => h('div', { 'data-upgrade-page': '' }) }),
         useRoute: () => ({
             params: { id: 'instance' },
@@ -86,8 +94,11 @@ it('checks a parked plan before displaying controls and returns expired plans to
     })
     try {
         expect(wrapper.find('[data-upgrade-page]').exists()).toBe(false)
+        const hasDraft = backend.protect.mock.lastCall![0]
+        expect(hasDraft()).toBe(true)
         reject(new Error('plan expired'))
         await flushPromises()
+        expect(hasDraft()).toBe(false)
         expect(backend.replace).toHaveBeenCalledWith('/instance/instance/upgrade')
     } finally {
         wrapper.unmount()
@@ -103,6 +114,7 @@ it('keeps the returned plan alive when it is parked for project navigation', asy
     })
     await flushPromises()
     expect(wrapper.find('[data-upgrade-page]').exists()).toBe(true)
+    expect(backend.protect.mock.lastCall![0]()).toBe(true)
     wrapper.unmount()
     expect(backend.discard).not.toHaveBeenCalled()
     backend.parked = false

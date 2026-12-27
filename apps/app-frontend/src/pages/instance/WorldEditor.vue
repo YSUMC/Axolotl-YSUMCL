@@ -325,6 +325,7 @@ import {
     getGameRuleMetadata,
     resolveGameRuleType,
 } from '@/components/ui/world/gameRuleRegistry.ts'
+import { protectLightweightDraft } from '@/composables/useLightweightMode'
 import type { GameInstance } from '@/helpers/types'
 import {
     get_world_level_data,
@@ -446,6 +447,7 @@ async function reloadLockedStateOnly() {
 const readonly = computed(() => data.value?.locked ?? true)
 
 const dirty = computed(() => JSON.stringify(form.value) !== JSON.stringify(savedState.value))
+protectLightweightDraft(() => dirty.value || saving.value)
 
 const nameError = computed(() => form.value.name.trim().length === 0)
 

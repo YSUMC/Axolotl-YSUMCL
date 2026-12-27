@@ -1,0 +1,14 @@
+{
+    "identifier": "desktop-lyrics",
+    "description": "Render local lyric lines and allow dragging the overlay.",
+    "local": true,
+    "windows": ["desktop-lyrics"],
+    "permissions": [
+        "core:event:allow-listen",
+        "core:event:allow-unlisten",
+        "core:event:allow-emit-to",
+        "core:window:allow-show",
+        "core:window:allow-hide",
+        "core:window:allow-start-dragging"
+    ]
+}

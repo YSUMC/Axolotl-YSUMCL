@@ -97,6 +97,7 @@ import {
     PencilIcon,
     ServerIcon,
     SettingsIcon,
+    UsersIcon,
 } from '@modrinth/assets'
 import { Avatar, commonMessages, defineMessages, useVIntl } from '@modrinth/ui'
 import { type Component, computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -104,7 +105,9 @@ import { useRoute } from 'vue-router'
 
 import { clubMessages } from '@/components/club/messages'
 import { blueprintMessages } from '@/components/instance/blueprint-messages'
+import VoiceMicrophoneIcon from '@/components/ui/VoiceMicrophoneIcon.vue'
 import { resolveBreadcrumbLabel } from '@/helpers/breadcrumb-label'
+import { voiceLobbyMessages } from '@/helpers/voice-lobby'
 import { useBreadcrumbs } from '@/store/breadcrumbs'
 
 interface Breadcrumb {
@@ -160,6 +163,7 @@ const staticLabels = {
     'Web page': clubMessages.web,
     Home: messages.home,
     Partners: messages.partners,
+    'Voice lobby': voiceLobbyMessages.title,
     Worlds: messages.worlds,
     'Discover content': messages.discoverContent,
     'Skin selector': messages.skinSelector,
@@ -184,8 +188,11 @@ const staticLabels = {
 }
 
 const staticIcons: Record<string, Component> = {
+    'Online maps': GlobeIcon,
+    'Club activities': UsersIcon,
     Home: HomeIcon,
     Partners: GlobeIcon,
+    'Voice lobby': VoiceMicrophoneIcon,
     Worlds: GlobeIcon,
     'Discover content': CompassIcon,
     'Skin selector': ChangeSkinIcon,

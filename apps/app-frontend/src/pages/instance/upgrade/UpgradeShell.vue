@@ -9,6 +9,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, toRef, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 
+import { protectLightweightDraft } from '@/composables/useLightweightMode'
 import {
     discard_instance_upgrade_plan,
     get_instance_upgrade_plan,
@@ -30,6 +31,7 @@ const props = defineProps<{ instance: GameInstance }>()
 const route = useRoute()
 const router = useRouter()
 const flow = provideInstanceUpgradeFlow(toRef(props, 'instance'))
+protectLightweightDraft(() => !!flow.plan.value && !flow.activeJobId.value && !flow.result.value)
 const routeInstanceId = computed(() =>
     Array.isArray(route.params.id) ? route.params.id[0] : route.params.id,
 )

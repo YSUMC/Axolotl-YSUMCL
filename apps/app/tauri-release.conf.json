@@ -7,7 +7,7 @@
   },
   "app": {
     "security": {
-      "capabilities": ["core", "plugins", "updater"]
+      "capabilities": ["core", "plugins", "updater", "desktop-lyrics"]
     }
   },
   "plugins": {

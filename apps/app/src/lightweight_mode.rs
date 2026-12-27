@@ -17,6 +17,13 @@ const MAIN_WINDOW_LABEL: &str = "main";
 const LIGHTWEIGHT_HOST_WINDOW_LABEL: &str = "lightweight-host";
 const TRAY_ID: &str = "main";
 const LAUNCH_INSTANCE_PREFIX: &str = "launch-instance:";
+const RETAINED_MODE_EVENT: &str = "lightweight-mode-retained";
+const DISCONNECT_GRACE: std::time::Duration =
+    std::time::Duration::from_secs(12);
+
+// Window operations can call back into the state. Serialize transitions on
+// worker threads without holding the state lock across native window calls.
+static WINDOW_TRANSITION: Mutex<()> = Mutex::new(());
 
 struct TrayLabels {
     show_launcher: &'static str,
@@ -61,6 +68,8 @@ struct LightweightModeState {
     pending_crashes: VecDeque<PendingCrash>,
     pending_commands: VecDeque<CommandPayload>,
     frontend_ready: bool,
+    keep_main: bool,
+    retention_revision: u64,
     restoring: bool,
     running_instance_ids: HashSet<String>,
     tray_update_generation: u64,
@@ -75,6 +84,8 @@ impl Default for LightweightModeState {
             pending_crashes: VecDeque::new(),
             pending_commands: VecDeque::new(),
             frontend_ready: false,
+            keep_main: false,
+            retention_revision: 0,
             restoring: false,
             running_instance_ids: HashSet::new(),
             tray_update_generation: 0,
@@ -105,6 +116,8 @@ impl LightweightMode {
         app: &AppHandle,
         require_running: bool,
     ) -> Result<(), String> {
+        let _transition =
+            WINDOW_TRANSITION.lock().map_err(|e| e.to_string())?;
         let state = self.0.lock().map_err(|error| error.to_string())?;
         if state.active {
             return Ok(());
@@ -117,20 +130,36 @@ impl LightweightMode {
         }
         drop(state);
         create_lightweight_host_window(app)?;
+        let main = app.get_webview_window(MAIN_WINDOW_LABEL);
         let mut state = self.0.lock().map_err(|error| error.to_string())?;
-        if state.active {
+        if require_running && state.running_processes == 0 {
             drop(state);
             destroy_lightweight_host_window(app);
             return Ok(());
         }
 
+        let ready = state.frontend_ready;
+        let retained = main.filter(|_| ready && state.keep_main);
         state.active = true;
-        state.frontend_ready = false;
+        // A retained frontend receives commands and crash warnings live.
+        state.frontend_ready = retained.is_some();
         drop(state);
-        if let Err(error) = destroy_main_window(app) {
+        let result = if let Some(window) = retained {
+            window
+                .hide()
+                .and_then(|()| {
+                    app.emit_to(MAIN_WINDOW_LABEL, RETAINED_MODE_EVENT, true)
+                })
+                .map_err(|e| e.to_string())
+        } else {
+            destroy_main_window(app)
+        };
+        if let Err(error) = result {
             if let Ok(mut state) = self.0.lock() {
                 state.active = false;
+                state.frontend_ready = ready;
             }
+            let _ = show_main_window(app);
             destroy_lightweight_host_window(app);
             return Err(error);
         }
@@ -139,18 +168,28 @@ impl LightweightMode {
     }
 
     pub fn exit(&self, app: &AppHandle) -> Result<(), String> {
-        let state = self.0.lock().map_err(|error| error.to_string())?;
+        let _transition =
+            WINDOW_TRANSITION.lock().map_err(|e| e.to_string())?;
+        let main_exists = app.get_webview_window(MAIN_WINDOW_LABEL).is_some();
+        let mut state = self.0.lock().map_err(|error| error.to_string())?;
         if !state.active {
+            drop(state);
             return show_main_window(app);
         }
 
         let route = state.route.clone();
+        let retained = state.frontend_ready && main_exists;
+        state.restoring = !retained;
+        state.frontend_ready = retained;
         drop(state);
-        if let Ok(mut state) = self.0.lock() {
-            state.frontend_ready = false;
-            state.restoring = true;
-        }
-        if let Err(error) = create_main_window(app, &route) {
+        let result = if retained {
+            app.emit_to(MAIN_WINDOW_LABEL, RETAINED_MODE_EVENT, false)
+                .map_err(|e| e.to_string())
+                .and_then(|()| show_main_window(app))
+        } else {
+            create_main_window(app, &route)
+        };
+        if let Err(error) = result {
             if let Ok(mut state) = self.0.lock() {
                 state.restoring = false;
             }
@@ -164,8 +203,30 @@ impl LightweightMode {
         Ok(())
     }
 
-    fn is_active(&self) -> bool {
+    pub fn is_active(&self) -> bool {
         self.0.lock().map(|state| state.active).unwrap_or(false)
+    }
+
+    fn release_unused_window(&self, app: &AppHandle, revision: u64) {
+        let Ok(_transition) = WINDOW_TRANSITION.lock() else {
+            return;
+        };
+        let Ok(mut state) = self.0.lock() else { return };
+        if !state.active
+            || !state.frontend_ready
+            || state.keep_main
+            || revision != state.retention_revision
+        {
+            return;
+        }
+        state.frontend_ready = false;
+        drop(state);
+        if let Err(error) = destroy_main_window(app) {
+            if let Ok(mut state) = self.0.lock() {
+                state.frontend_ready = true;
+            }
+            tracing::warn!("Could not release unused launcher window: {error}");
+        }
     }
 
     fn process_event(&self, app: &AppHandle, payload: ProcessEventPayload) {
@@ -187,66 +248,40 @@ impl LightweightMode {
                 "launched" => {
                     state.running_processes += 1;
                     state.running_instance_ids.insert(payload.instance_id);
-                    None
+                    false
                 }
                 "finished" => {
                     state.running_processes =
                         state.running_processes.saturating_sub(1);
                     state.running_instance_ids.remove(&payload.instance_id);
                     let crashed = payload.crashed == Some(true);
-                    if state.active && crashed {
+                    if state.active && !state.frontend_ready && crashed {
                         state.pending_crashes.push_back(PendingCrash {
                             instance_id: payload.instance_id,
                             uuid: payload.uuid,
                         });
                     }
-                    let should_restore = if state.active {
-                        crashed || state.running_processes == 0
-                    } else {
-                        state.running_processes == 0
-                    };
-                    if should_restore {
-                        let was_lightweight = state.active;
-                        state.active = false;
-                        if was_lightweight {
-                            state.frontend_ready = false;
-                            state.restoring = true;
-                        }
-                        Some((state.route.clone(), was_lightweight))
-                    } else {
-                        None
-                    }
+                    state.running_processes == 0 || (state.active && crashed)
                 }
-                _ => None,
+                _ => false,
             }
         };
 
         schedule_tray_menu_update(app);
         match restore_window {
-            Some((route, was_lightweight)) => {
+            true => {
                 let app = app.clone();
                 tauri::async_runtime::spawn(async move {
-                    let result = if was_lightweight {
-                        create_main_window(&app, &route).map(|()| {
-                            destroy_lightweight_host_window(&app);
-                        })
-                    } else {
-                        show_main_window(&app)
-                    };
-                    if let Err(error) = result {
-                        if was_lightweight
-                            && let Ok(mut state) =
-                                app.state::<LightweightMode>().0.lock()
-                        {
-                            state.restoring = false;
-                        }
+                    if let Err(error) =
+                        app.state::<LightweightMode>().exit(&app)
+                    {
                         tracing::error!(
                             "Failed to restore launcher after Minecraft exited: {error}"
                         );
                     }
                 });
             }
-            None if payload.event == "launched" => {
+            false if payload.event == "launched" => {
                 let app = app.clone();
                 tauri::async_runtime::spawn(async move {
                     if payload.maximize_window {
@@ -296,7 +331,7 @@ impl LightweightMode {
                     }
                 });
             }
-            None => {}
+            false => {}
         }
     }
 
@@ -320,23 +355,6 @@ impl LightweightMode {
                 )
             })
             .unwrap_or_else(|_| (Vec::new(), Vec::new()))
-    }
-
-    fn queue_command(&self, command: CommandPayload) {
-        if let Ok(mut state) = self.0.lock() {
-            state.pending_commands.push_back(command);
-        }
-    }
-
-    fn is_frontend_ready(&self) -> bool {
-        self.0
-            .lock()
-            .map(|state| state.frontend_ready)
-            .unwrap_or(false)
-    }
-
-    fn is_restoring(&self) -> bool {
-        self.0.lock().map(|state| state.restoring).unwrap_or(false)
     }
 }
 
@@ -564,6 +582,37 @@ pub struct FrontendReadyPayload {
 #[tauri::command]
 pub fn lightweight_mode_set_route(app: AppHandle, route: String) {
     app.state::<LightweightMode>().set_route(route);
+}
+
+#[tauri::command]
+pub fn lightweight_mode_keep_main(
+    webview: tauri::Webview,
+    keep: bool,
+) -> Result<(), String> {
+    if webview.label() != MAIN_WINDOW_LABEL
+        || webview.config().identifier != "net.ysumc.launcher"
+    {
+        return Err("Window retention unavailable".into());
+    }
+    let mode = webview.state::<LightweightMode>();
+    let mut state = mode.0.lock().map_err(|e| e.to_string())?;
+    if keep == state.keep_main {
+        return Ok(());
+    }
+    state.keep_main = keep;
+    state.retention_revision = state.retention_revision.wrapping_add(1);
+    if !keep && state.active && state.frontend_ready {
+        // Allow time for a channel switch. Reconnecting or starting an edit
+        // invalidates this timer even if a later release is scheduled.
+        let revision = state.retention_revision;
+        let app = webview.app_handle().clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(DISCONNECT_GRACE).await;
+            app.state::<LightweightMode>()
+                .release_unused_window(&app, revision);
+        });
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -882,18 +931,110 @@ pub fn init(app: &AppHandle) {
             return;
         };
         let state = app_handle.state::<LightweightMode>();
-        if state.is_frontend_ready()
-            || (!state.is_active() && !state.is_restoring())
         {
-            return;
-        }
-        state.queue_command(command);
-        if !state.is_active() {
-            return;
+            let Ok(mut inner) = state.0.lock() else {
+                return;
+            };
+            if !inner.frontend_ready && (inner.active || inner.restoring) {
+                inner.pending_commands.push_back(command);
+            }
+            if !inner.active {
+                return;
+            }
         }
         let app = app_handle.clone();
         tauri::async_runtime::spawn(async move {
             let _ = app.state::<LightweightMode>().exit(&app);
         });
     });
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+    use std::time::{Duration, Instant};
+    use tauri::webview::PageLoadEvent;
+
+    #[test]
+    #[ignore = "requires Windows WebView2 and the desktop frontend on localhost:5201"]
+    fn retains_the_call_until_disconnect() {
+        let mut context = tauri::tauri_build_context!();
+        context.config_mut().app.windows.clear();
+        let app = tauri::Builder::default()
+            .any_thread()
+            .manage(LightweightMode::default())
+            .invoke_handler(tauri::generate_handler![
+                crate::lightweight_mode::lightweight_mode_keep_main,
+                crate::lightweight_mode::lightweight_mode_frontend_ready,
+                crate::lightweight_mode::lightweight_mode_enter,
+            ])
+            .on_page_load(|view, load| {
+                if view.label() == MAIN_WINDOW_LABEL && matches!(load.event(), PageLoadEvent::Finished) {
+                    // Exercise the real local WebView2 bridge without a game, account or microphone.
+                    view.eval(r#"(async () => {
+                        const { invoke, transformCallback } = window.__TAURI_INTERNALS__
+                        const frame = document.body.appendChild(document.createElement('iframe'))
+                        const doc = frame.contentDocument
+                        let entries = 0
+                        await invoke('plugin:event|listen', {
+                            event: 'lightweight-mode-retained', target: {kind:'Any'},
+                            handler: transformCallback(async ({payload}) => {
+                                if (!frame.isConnected || doc !== frame.contentDocument) return
+                                if (!payload) {
+                                    await invoke('lightweight_mode_enter')
+                                } else {
+                                    await invoke('lightweight_mode_keep_main', {keep:false})
+                                    if (++entries === 1) await invoke('lightweight_mode_keep_main', {keep:true})
+                                }
+                            })
+                        })
+                        await invoke('lightweight_mode_frontend_ready', {route:'/voice-lobby'})
+                        await invoke('lightweight_mode_keep_main', {keep:true})
+                        await invoke('lightweight_mode_enter')
+                    })()"#).unwrap();
+                }
+            })
+            .setup(|app| {
+                WebviewWindowBuilder::new(
+                    app, MAIN_WINDOW_LABEL, WebviewUrl::App("voice-overlay.html".into()),
+                )
+                .visible(false)
+                .skip_taskbar(true)
+                .decorations(false)
+                .inner_size(1.0, 1.0)
+                .build()?;
+                let app = app.handle().clone();
+                std::thread::spawn(move || {
+                    let start = Instant::now();
+                    let mode = app.state::<LightweightMode>();
+                    let mut restored = false;
+                    while start.elapsed() < DISCONNECT_GRACE + Duration::from_secs(20) {
+                        std::thread::sleep(Duration::from_millis(100));
+                        let (active, ready, revision) = {
+                            let state = mode.0.lock().unwrap();
+                            (state.active, state.frontend_ready, state.retention_revision)
+                        };
+                        let main = app.get_webview_window(MAIN_WINDOW_LABEL);
+                        if !restored && active && ready && revision == 3
+                            && main.is_some_and(|w| !w.is_visible().unwrap()) {
+                            restored = true;
+                            mode.process_event(&app, serde_json::from_str(
+                                r#"{"event":"finished","instance_id":"test","uuid":"test","crashed":false}"#
+                            ).unwrap());
+                        } else if restored && active && !ready && revision == 4
+                            && app.get_webview_window(MAIN_WINDOW_LABEL).is_none()
+                            && app.get_window(LIGHTWEIGHT_HOST_WINDOW_LABEL).is_some() {
+                            app.exit(0);
+                            return;
+                        }
+                    }
+                    eprintln!("Lightweight voice probe timed out, restored={restored}");
+                    app.exit(1);
+                });
+                Ok(())
+            })
+            .build(context)
+            .unwrap();
+        assert_eq!(app.run_return(|_, _| {}), 0);
+    }
 }
