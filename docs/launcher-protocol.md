@@ -292,6 +292,8 @@ Windows 默认游戏资源目录为启动器 EXE 同级的 `data/`，其中包�
 
 YSUMC 皮肤站管理入口为 `/admin/launcher/experience`（启动器管理 → 页面与活动），GET 读取、POST 保存。沿用登录、CSRF 和后台授权；权限项为 `ysumc_experience`，读权限不允许保存。保存携带当前 `revision`，其他管理员先保存后，旧表单会提示刷新而不会覆盖新配置。配置存入既有设置表的 `experience_v1`，无需新增桌面数据库迁移。
 
+从 1.3.0 起，YSUMC 的“语音大厅”跟随 `experience.navigation.voice` 开关。旧清单未提供该字段时默认显示。关闭后，启动器会在下一次刷新清单时移除入口并断开后台通话。如果当时正在查看大厅，启动器会返回首页。重新打开开关后需由玩家自行加入。语音服务固定使用 `https://vc.ysumc.net`，清单不提供自定义认证地址。MUTMC 不使用这一入口。
+
 认证清单 `/api/launcher/manifest` 增加可选 `experience` 对象。旧启动器忽略该字段；新启动器兼容未配置的服务器，所有内置入口默认可见，旧 `cloud_map_url` 作为第一张地图。首次保存新配置后，即使地图清单为空，也不重新恢复旧地图。
 
 ```json
@@ -300,7 +302,7 @@ YSUMC 皮肤站管理入口为 `/admin/launcher/experience`（启动器管理 �
     "schema": 1,
     "navigation": {
       "home": true, "partners": true, "skins": true, "library": true,
-      "discover": true, "screenshots": true, "maps": true, "activities": true,
+      "discover": true, "screenshots": true, "maps": true, "voice": true, "activities": true,
       "create": true, "settings": true
     },
     "pages": [

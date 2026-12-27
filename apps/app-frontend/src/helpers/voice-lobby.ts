@@ -83,7 +83,10 @@ export type VoiceStatus = 'offline' | 'connected' | 'muted' | 'unknown'
 
 // Keep the named outlet at the same DOM location. Moving a live iframe
 // (including via KeepAlive) reloads its document and drops the call.
-export function useVoiceLobby(account: Readonly<Ref<MinecraftAccount | null>>) {
+export function useVoiceLobby(
+    account: Readonly<Ref<MinecraftAccount | null>>,
+    enabled: Readonly<Ref<boolean>>,
+) {
     const router = useRouter()
     const voiceRoute = shallowRef<RouteLocationNormalizedLoaded>()
     const voiceStatus = shallowRef<VoiceStatus>('offline')
@@ -95,9 +98,10 @@ export function useVoiceLobby(account: Readonly<Ref<MinecraftAccount | null>>) {
     }
 
     watch(
-        [router.currentRoute, () => account.value?.account_id],
-        ([route, id], [, previousId]) => {
-            if (previousId && previousId !== id) {
+        [router.currentRoute, () => account.value?.account_id, enabled],
+        ([route, id, visible], [, previousId]) => {
+            // Removing the only entry point must also release a background microphone.
+            if (!visible || (previousId && previousId !== id)) {
                 closeVoiceLobby()
             } else if (id && route.name === 'VoiceLobby') {
                 voiceRoute.value = route

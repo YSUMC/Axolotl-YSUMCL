@@ -449,7 +449,8 @@ const javaDownloadConfirmationModal = ref()
 const pendingUpdateAnnouncementVersion = ref(null)
 const updateAnnouncementShowing = ref(false)
 
-const { voiceRoute, voiceStatus, closeVoiceLobby } = useVoiceLobby(ysumcAccount)
+const voiceEnabled = computed(() => !isMutmc && navVisible('voice'))
+const { voiceRoute, voiceStatus, closeVoiceLobby } = useVoiceLobby(ysumcAccount, voiceEnabled)
 const { active: lightweight, unloadPage } = useLightweightMode(
     voiceStatus,
     closeVoiceLobby,
@@ -3035,7 +3036,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                     <GlobeIcon />
                 </NavButton>
                 <NavButton
-                    v-if="!isMutmc"
+                    v-if="voiceEnabled"
                     v-tooltip.right="voiceLobbyLabel"
                     :aria-label="voiceLobbyLabel"
                     data-onboarding-id="nav-voice-lobby"

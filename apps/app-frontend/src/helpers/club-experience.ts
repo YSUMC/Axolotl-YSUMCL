@@ -6,6 +6,7 @@ export const NAVIGATION_KEYS = [
     'discover',
     'screenshots',
     'maps',
+    'voice',
     'activities',
     'create',
     'settings',

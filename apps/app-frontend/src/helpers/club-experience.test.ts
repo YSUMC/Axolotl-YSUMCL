@@ -54,6 +54,9 @@ test('unsafe and duplicate webpages are omitted; navigation is additive for old 
     assert.equal(config.pages.length, 1)
     assert.equal(config.navigation.skins, false)
     assert.equal(config.navigation.activities, true)
+    assert.equal(config.navigation.voice, true)
+    assert.equal(normalizeClubExperience(null).navigation.voice, true)
+    assert.equal(normalizeClubExperience({ navigation: { voice: false } }).navigation.voice, false)
 })
 test('scheduled activities distinguish upcoming, active and ended periods', () => {
     const activity = {

@@ -99,10 +99,11 @@ async function openLobby(testLightweight = false) {
         ],
     })
     await router.push('/voice-lobby')
+    const enabled = ref(true)
     let status!: Ref<VoiceStatus>
     const host = defineComponent({
         setup() {
-            const { voiceRoute, closeVoiceLobby, voiceStatus } = useVoiceLobby(account)
+            const { voiceRoute, closeVoiceLobby, voiceStatus } = useVoiceLobby(account, enabled)
             status = voiceStatus
             const { active: lightweight, unloadPage } = testLightweight
                 ? useLightweightMode(status, closeVoiceLobby, vi.fn())
@@ -166,7 +167,7 @@ async function openLobby(testLightweight = false) {
         })
         return { port, receive }
     }
-    return { router, account, wrapper, click, handshake, postMessage, status }
+    return { router, account, wrapper, click, handshake, postMessage, status, enabled }
 }
 
 it('authenticates once, preserves the iframe across navigation and removes it on close', async () => {
@@ -194,6 +195,27 @@ it('authenticates once, preserves the iframe across navigation and removes it on
     await click('Refresh')
     expect(wrapper.get('iframe').element).not.toBe(frame)
     await click('Close lobby')
+    await waitFor(() => router.currentRoute.value.path === '/')
+    expect(wrapper.find('iframe').exists()).toBe(false)
+})
+
+it('unloads a background lobby when disabled and rejects stale links until enabled', async () => {
+    const { router, wrapper, enabled, status } = await openLobby()
+    const frame = wrapper.get('iframe').element
+    status.value = 'connected'
+    await router.push('/edit')
+    enabled.value = false
+    await nextTick()
+    expect(frame.isConnected).toBe(false)
+    expect(status.value).toBe('offline')
+    expect(router.currentRoute.value.path).toBe('/edit')
+    await router.push('/voice-lobby')
+    await waitFor(() => router.currentRoute.value.path === '/')
+    expect(wrapper.find('iframe').exists()).toBe(false)
+    enabled.value = true
+    await router.push('/voice-lobby')
+    await waitFor(() => wrapper.find('iframe').exists())
+    enabled.value = false
     await waitFor(() => router.currentRoute.value.path === '/')
     expect(wrapper.find('iframe').exists()).toBe(false)
 })
