@@ -172,6 +172,18 @@ Windows 默认游戏资源目录为启动器 EXE 同级的 `data/`，其中包�
 
 `/api/launcher/update/versions` 已部署，返回 `{versions:[{version,artifacts:[{kind,platform,architecture,relative_path,sha256,size}]}]}`。后台发布表单支持 SHA-256、字节大小和类型；未启用、非正式渠道、元数据不完整或站外 URL 不进入该下载目录。该接口不作为版本公告来源；动态 Windows 更新仍可使用有效的站外安装包 URL 和签名。用户发布 1.0.1 后，实测当前版本 1.0.0 得到 200/1.0.1，而当前版本 1.0.1、1.0.2 得到 204。公网公告接口已返回后台填写的 1.0.1 与 1.0.0 原文；此验证不等于已完成原生覆盖升级。
 
+### Windows 发布者签名
+
+[1.3.0 核验报告](windows-signature-review-1.3.0.md)记录了安装包、主程序和卸载程序的 SHA-256，以及卡巴斯基告警的复核方法。
+
+皮肤站分发的 Windows x64 安装包有两项独立检查。Windows 通过 Authenticode 验证发布者和文件完整性，启动器通过 Tauri 更新公钥核对下载包的 `.sig`。两者都无法保证安全软件不会发出行为告警。详见 [Tauri 的 Windows 签名说明](https://v2.tauri.app/distribute/sign/windows/)和[微软的应用信誉说明](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)。
+
+本地发行可以使用 `scripts/axolotl/ysumc-windows-signing.ps1`。在 Windows 当前用户的个人证书库中配置有权使用的代码签名证书，令牌或密钥提供程序须能供 SignTool 调用。将证书指纹填入 `YSUMC_WINDOWS_CERT_THUMBPRINT`，将签发机构提供的 RFC 3161 时间戳地址填入 `YSUMC_WINDOWS_TIMESTAMP_URL`。不需要将私钥复制到仓库。脚本不安装证书或修改系统信任设置。
+
+1. 在仓库根目录运行 `./scripts/axolotl/ysumc-windows-signing.ps1`，只检查当前证书、时间戳地址格式和 7-Zip。此步骤不访问时间戳服务，也无法确认令牌已解锁。
+2. 正式构建时，先设置已确定的新版本号并准备原有构建环境及 Tauri 更新密钥，再给上述命令加 `-BuildVersion <新版本号>`。此入口仅用于皮肤站的 YSUMC NSIS 包。原来的构建入口和其他品牌不变。
+3. 脚本检查最终安装包、包内主程序和卸载程序的签名、时间戳及证书指纹。使用 `-VerifyInstaller <安装包路径>` 可单独复查。发版前还要用启动器内置公钥验证最终安装包的 `.sig` 并核对实际下载文件的 SHA-256。签名会改变文件字节，不要给已发布的 EXE 补签后沿用原签名和哈希。
+
 ## 8.1 CurseForge 下载源
 
 下载页面可进入“下载源 · CurseForge / Modrinth”；CurseForge 提供自动、镜像优先、官方优先和仅官方。MCIM 路由依据 [其官方文档](https://docs.mcimirror.top/)，API 与文件 CDN 均有镜像映射；批量项目/文件查询和指纹查询允许只读 POST 镜像路径。
